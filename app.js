@@ -1,4 +1,5 @@
 import {chapters} from './historia.js';
+import {ficha} from './ficha.js';
 const $ = id => document.getElementById(id);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let index = 0, spinning = true, guided = false, guideTimer, voiceToken = 0, sceneApi, voice = null;
@@ -158,6 +159,19 @@ document.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT') return;
   if (e.key === 'ArrowRight') setChapter(index+1); else if (e.key === 'ArrowLeft') setChapter(index-1);
 });
+// Expediente con datos públicos
+for (const f of ficha) {
+  const card = document.createElement('div'); card.className = 'dossier-card';
+  const k = document.createElement('span'); k.textContent = f.k; const v = document.createElement('p'); v.textContent = f.v;
+  const links = document.createElement('div'); links.className = 'dossier-src';
+  for (const [name, url] of f.src) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = name+' ↗'; links.append(a); }
+  card.append(k, v, links); $('dossier').append(card);
+}
+let planMode = false;
+$('plan').onclick = () => {
+  planMode = !planMode; $('plan').textContent = planMode ? 'Volver a la maqueta' : 'Modo plano'; $('plan').setAttribute('aria-pressed', planMode);
+  document.querySelector('.stage').classList.toggle('bp', planMode); replay($('flash'), 'go'); audio.whoosh(index); sceneApi?.blueprint(planMode);
+};
 setChapter(0);
 
 try { const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js'); init3D(THREE); }
@@ -224,7 +238,7 @@ function init3D(T){
   for (let i = 0; i < DUST; i++) { dustPos[i*3] = (Math.random()-.5)*7; dustPos[i*3+1] = Math.random()*3.3-.1; dustPos[i*3+2] = (Math.random()-.5)*6; }
   const dustGeo = new T.BufferGeometry(); dustGeo.setAttribute('position', new T.BufferAttribute(dustPos, 3));
   const dustMat = new T.PointsMaterial({size:.05, map:glowTex, transparent:true, opacity:.55, depthWrite:false, blending:T.AdditiveBlending, color:0xe8c99a});
-  world.add(new T.Points(dustGeo, dustMat));
+  const dust = new T.Points(dustGeo, dustMat); world.add(dust);
   // Lluvia (1957)
   const RAIN = 600, rainPos = new Float32Array(RAIN*6);
   for (let i = 0; i < RAIN; i++) { const x = (Math.random()-.5)*7, y = Math.random()*3.6, z = (Math.random()-.5)*6; rainPos.set([x, y, z, x-.02, y-.2, z], i*6); }
@@ -275,10 +289,20 @@ function init3D(T){
     accent.color.set(c.color); waveMat.color.set(c.color); lines.color.set(c.color);
     brick.color.set(index === 3 ? 0x8f5a3e : index >= 6 ? 0xa57455 : 0xb06e49);
     const aspect = $('view').clientWidth/Math.max(1, $('view').clientHeight), k = renderer.xr.isPresenting ? 1 : aspect < 1.1 ? 1.6 : aspect < 1.5 ? 1.35 : 1;
-    camTarget.set(...m.cam).multiplyScalar(k); lookTarget.set(...m.look);
+    if (plan) { camTarget.set(0, 8.4, 1.6).multiplyScalar(k); lookTarget.set(0, 0, 0); lines.color.set(0xe6f3ff); lines.opacity = .95; }
+    else { camTarget.set(...m.cam).multiplyScalar(k); lookTarget.set(...m.look); lines.opacity = .38; }
     for (const p of exhibit.children) { const d = p.userData; if (d.draw) { d.draw(d.ctx, d.cv); d.tex.needsUpdate = true; } }
   }
   function burst(){ bump = 1; waveT = 0; }
+  // Modo plano: maqueta como dibujo técnico en vista cenital
+  const bpMesh = new T.MeshBasicMaterial({color:0x9fd3ff, transparent:true, opacity:.07, depthWrite:false});
+  const solids = []; building.traverse(o => { if (o.isMesh && o.parent !== network) solids.push(o); });
+  let plan = false, spinBefore = true;
+  function blueprint(on){
+    plan = on; for (const o of solids) { if (!o.userData.orig) o.userData.orig = o.material; o.material = on ? bpMesh : o.userData.orig; }
+    if (on) { spinBefore = spinning; spinning = false; angle = 0; } else spinning = spinBefore;
+    $('spin').textContent = spinning ? 'Pausar giro' : 'Reanudar giro'; update();
+  }
 
   function hit(controller){ rot.identity().extractRotation(controller.matrixWorld); raycaster.ray.origin.setFromMatrixPosition(controller.matrixWorld); raycaster.ray.direction.set(0, 0, -1).applyMatrix4(rot); return raycaster.intersectObjects(clickables, false)[0]; }
   const controls = [];
@@ -317,7 +341,7 @@ function init3D(T){
     if (flickT > 0) flickT -= dt; else if (Math.random() < live.flicker*dt*8) flickT = .06+Math.random()*.14;
     glass.emissive.copy(liveC.win); glass.emissiveIntensity = live.winI*(flickT > 0 ? .2 : 1-live.flicker*.15*Math.random());
     // Red y pulsos de energía / datos
-    network.visible = live.net > .01; netLine.color.copy(liveC.netColor); netLine.opacity = .55*live.net; netNode.color.copy(liveC.netColor); netNode.opacity = live.net;
+    network.visible = live.net > .01 && !plan; netLine.color.copy(liveC.netColor); netLine.opacity = .55*live.net; netNode.color.copy(liveC.netColor); netNode.opacity = live.net;
     pulseMat.color.copy(liveC.netColor); pulseMat.opacity = Math.min(1, live.pulse)*live.net;
     pulses.forEach((s, i) => { const p = (clock*(.18+live.pulse*.25)+i/12*3.7)%1; s.position.lerpVectors(hubPos, ends[i], p); });
     hub.material.color.copy(liveC.netColor); hub.material.opacity = live.net*(.45+.25*Math.sin(clock*2.2))*Math.min(1, .3+live.pulse);
@@ -325,7 +349,7 @@ function init3D(T){
     dustMat.color.copy(liveC.dust); const dp = dustGeo.attributes.position.array;
     for (let i = 1; i < dp.length; i += 3) { dp[i] += dt*.05; if (dp[i] > 3.2) dp[i] = -.1; }
     dustGeo.attributes.position.needsUpdate = true;
-    rainMat.opacity = .5*live.rain; rain.visible = live.rain > .01;
+    rainMat.opacity = .5*live.rain; rain.visible = live.rain > .01 && !plan; dust.visible = !plan;
     if (rain.visible) { const rp = rainGeo.attributes.position.array; for (let i = 0; i < rp.length; i += 6) { rp[i+1] -= dt*6; rp[i+4] -= dt*6; if (rp[i+4] < -.15) { rp[i+1] += 3.6; rp[i+4] += 3.6; } } rainGeo.attributes.position.needsUpdate = true; }
     // Impulso al cambiar de época
     if (bump > 0) bump = Math.max(0, bump-dt*1.6); building.scale.setScalar(1+.03*Math.sin(bump*Math.PI));
@@ -342,6 +366,6 @@ function init3D(T){
     }
     renderer.render(scene, camera);
   });
-  sceneApi = {update, burst, reset:() => { angle = .45; }}; update();
+  sceneApi = {update, burst, blueprint, reset:() => { angle = plan ? 0 : .45; }}; update();
   $('status').textContent = 'Prototipo · Visor 3D activo. Arrastra la maqueta para girarla. En Meta Quest abre esta página por HTTPS y selecciona RV o realidad mixta si está disponible.';
 }

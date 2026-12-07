@@ -1,6 +1,6 @@
 # El edificio del tiempo · La Centrifugadora
 
-> **Estado: PROTOTIPO NO OFICIAL (v0.2).** Demostración conceptual en desarrollo. No es una publicación oficial de S2 Grupo. La página se marca como prototipo en la portada, la cabecera, el visor, los paneles XR y el pie, y lleva `noindex` para que no aparezca en buscadores.
+> **Estado: PROTOTIPO NO OFICIAL (v0.3).** Demostración conceptual en desarrollo. No es una publicación oficial de S2 Grupo. La página se marca como prototipo en la portada, la cabecera, el visor, los paneles XR y el pie, y lleva `noindex` para que no aparezca en buscadores.
 
 Prototipo web independiente para Meta Quest y navegador convencional, inspirado en la arquitectura del simulacro de continuidad MR (WebXR + Three.js + hosting estático). No requiere APK, cuenta, backend, ni permisos para acceder a planos internos. La maqueta es conceptual: no reproduce la geometría ni la distribución real.
 
@@ -29,6 +29,13 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - Obtener autorización corporativa antes de publicar el nombre/marca y contenidos institucionales. No se incluyen logotipos gráficos oficiales ni información interna.
 
 ## Registro de cambios
+
+### v0.3 · 2026-12-08
+- Expediente «La Centrifugadora, en datos» con información pública verificada (ubicación, origen, fachada, superficie, rehabilitación, Jeff, S2 Grupo), cada dato enlazado a su fuente (`ficha.js`).
+- «Modo plano»: la maqueta se convierte en dibujo técnico en vista cenital sobre fondo de plano azul, con notas de datos públicos y aviso de que no reproduce la planta real.
+- Relatos de 1905, 2019 y 2024 completados con los datos públicos (atribución a Electra Valenciana S.A., 6.500 m², cubiertas verdes, jardín, usos de la sede de S2 Grupo).
+- Enlace a la ubicación en OpenStreetMap.
+- No se incorporan fotografías ni planos: no se han encontrado con licencia de reutilización.
 
 ### v0.2 · 2026-12-08
 - Marcado de prototipo no oficial: portada de entrada, franja superior, distintivo en el visor, paneles XR, título de la pestaña, pie y `noindex`.
