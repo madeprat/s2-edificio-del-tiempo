@@ -1,8 +1,16 @@
 # El edificio del tiempo · La Centrifugadora
 
-> **Estado: PROTOTIPO NO OFICIAL (v0.3).** Demostración conceptual en desarrollo. No es una publicación oficial de S2 Grupo. La página se marca como prototipo en la portada, la cabecera, el visor, los paneles XR y el pie, y lleva `noindex` para que no aparezca en buscadores.
+> **Estado: PROTOTIPO NO OFICIAL (v0.4).** Demostración conceptual en desarrollo. No es una publicación oficial de S2 Grupo. La página se marca como prototipo en la portada, la cabecera, el visor, los paneles XR y el pie, y lleva `noindex` para que no aparezca en buscadores.
 
 Prototipo web independiente para Meta Quest y navegador convencional, inspirado en la arquitectura del simulacro de continuidad MR (WebXR + Three.js + hosting estático). No requiere APK, cuenta, backend, ni permisos para acceder a planos internos. La maqueta es conceptual: no reproduce la geometría ni la distribución real.
+
+## Créditos
+
+Idea e investigación histórica: Juan Antonio Pratdesaba Castro.
+
+## Plantilla
+
+El proyecto funciona como plantilla para otros edificios: el contenido vive en `config.js`, `historia.js` y `ficha.js`. Ver [PLANTILLA.md](PLANTILLA.md).
 
 ## Publicación en GitHub Pages
 
@@ -20,7 +28,9 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 ## Archivos
 - index.html y style.css: experiencia de museo digital.
 - historia.js: ocho hitos, narración, cautelas y fuentes.
-- app.js: maqueta low-poly, ambientación por época (luz, cámara, partículas, sonido generado con WebAudio), subtítulos generada con geometrías, escena WebXR, controles, narración y visita guiada.
+- config.js: identidad, créditos y maqueta del edificio.
+- ficha.js: expediente de datos públicos.
+- app.js: motor común: maqueta low-poly, ambientación por época (luz, cámara, partículas, sonido generado con WebAudio), subtítulos generada con geometrías, escena WebXR, controles, narración y visita guiada.
 
 ## Validación pendiente
 - Probar físicamente en Quest 3 con navegador actualizado: permisos XR, passthrough, puntero y arrastre, voz, legibilidad y rendimiento.
@@ -29,6 +39,13 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - Obtener autorización corporativa antes de publicar el nombre/marca y contenidos institucionales. No se incluyen logotipos gráficos oficiales ni información interna.
 
 ## Registro de cambios
+
+### v0.4 · 2026-12-08
+- Crédito «Idea e investigación histórica: Juan Antonio Pratdesaba Castro» en la portada, el pie y el README.
+- Proyecto convertido en plantilla reutilizable: textos, marca, créditos, expediente, notas del plano y maqueta se definen en `config.js`.
+- Ambientaciones por nombre (`mood` en cada hito) en lugar de por posición; número de hitos libre (línea temporal y RV se adaptan).
+- Maqueta paramétrica: número de naves, dimensiones, ventanas y puertas configurables.
+- Guía `PLANTILLA.md` para crear la experiencia de otro edificio.
 
 ### v0.3 · 2026-12-08
 - Expediente «La Centrifugadora, en datos» con información pública verificada (ubicación, origen, fachada, superficie, rehabilitación, Jeff, S2 Grupo), cada dato enlazado a su fuente (`ficha.js`).

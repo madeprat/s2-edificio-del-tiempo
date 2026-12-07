@@ -1,5 +1,6 @@
 import {chapters} from './historia.js';
 import {ficha} from './ficha.js';
+import {site} from './config.js';
 const $ = id => document.getElementById(id);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let index = 0, spinning = true, guided = false, guideTimer, voiceToken = 0, sceneApi, voice = null;
@@ -7,16 +8,20 @@ const speakable = 'speechSynthesis' in window;
 
 // Ambientación libre de cada época (recreación visual y sonora, no dato histórico).
 // cam/look: plano de cámara en escritorio · pad: [nota base Hz, filtro Hz] del fondo sonoro.
-const MOODS = [
-  {sepia:.6, sat:.8,  bright:1.02, sky:0xffd9a8, ground:0x2b2a33, sun:0xffd2a0, sunI:2.3, fill:0x8a7a6a, fillI:.8,  win:0xffb35c, winI:.55, flicker:.05, net:0,   netColor:0xd9a36b, pulse:0,   rain:0, dust:0xe8c99a, cam:[5,3.8,7.2],    look:[0,.35,0], pad:[110,620]},
-  {sepia:.45,sat:.85, bright:1.03, sky:0xffe2b5, ground:0x2b2a33, sun:0xffdcb0, sunI:2.3, fill:0x8a8aa0, fillI:1,   win:0xffc46b, winI:.95, flicker:.02, net:.7,  netColor:0xe8a060, pulse:.35, rain:0, dust:0xf0d2a6, cam:[6.6,2.3,4.2],  look:[0,.5,0],  pad:[123.47,700]},
-  {sepia:.32,sat:.9,  bright:1.03, sky:0xfff0c8, ground:0x2a2f3a, sun:0xfff0cf, sunI:2.4, fill:0x7f9ac0, fillI:1.2, win:0xffd27a, winI:1.05,flicker:.01, net:1,   netColor:0xe8be80, pulse:.6,  rain:0, dust:0xf2dcb0, cam:[-5.6,3.1,6],   look:[0,.4,0],  pad:[130.81,820]},
-  {sepia:.5, sat:.35, bright:.85,  sky:0x9a8f86, ground:0x1a1c22, sun:0xb0a090, sunI:1.1, fill:0x405070, fillI:.7,  win:0xff9a40, winI:.35, flicker:.35, net:.35, netColor:0x8a7a6a, pulse:.08, rain:0, dust:0x9a8a7a, cam:[3.2,1.3,5.2],  look:[0,.6,0],  pad:[98,380]},
-  {sepia:.1, sat:.45, bright:.9,   sky:0x7f98b0, ground:0x15202c, sun:0x9fb6cc, sunI:1.3, fill:0x5f86b8, fillI:1.4, win:0xcfe0ff, winI:.25, flicker:.08, net:.4,  netColor:0x77b8c5, pulse:.1,  rain:1, dust:0xa9c4d8, cam:[.5,5.4,6.4],   look:[0,.2,0],  pad:[103.83,450]},
-  {sepia:0,  sat:1,   bright:1.05, sky:0xffefdc, ground:0x263957, sun:0xfff2e0, sunI:2.6, fill:0x7bafff, fillI:1.4, win:0xfff1d6, winI:.6,  flicker:0,   net:.55, netColor:0xd5b68b, pulse:.3,  rain:0, dust:0xffe8c8, cam:[-6,2.6,5.2],   look:[0,.4,0],  pad:[146.83,1100]},
-  {sepia:0,  sat:1.15,bright:1,    sky:0x9fb4ff, ground:0x0d1830, sun:0xc0d0ff, sunI:1.2, fill:0x5f8cff, fillI:2,   win:0x9ff0ff, winI:1.6, flicker:0,   net:1,   netColor:0xdbf266, pulse:1.2, rain:0, dust:0xdbf266, cam:[4.6,2,6.2],    look:[0,.5,0],  pad:[164.81,1500]},
-  {sepia:0,  sat:1.25,bright:1.05, sky:0xb9c8ff, ground:0x101a3a, sun:0xd0dcff, sunI:1.4, fill:0xa3bfff, fillI:2.2, win:0xc8d8ff, winI:1.9, flicker:0,   net:1,   netColor:0xa3bfff, pulse:1.8, rain:0, dust:0xa3bfff, cam:[0,6.8,7.6],    look:[0,.3,0],  pad:[174.61,1900]}
-];
+// Ambientaciones disponibles (recreación visual y sonora libre, no dato histórico).
+// Cada hito de historia.js elige una con su campo «mood». cam/look: plano de cámara · pad: [nota base Hz, filtro Hz].
+export const PRESETS = {
+  origen: {sepia:.6, sat:.8,  bright:1.02, sky:0xffd9a8, ground:0x2b2a33, sun:0xffd2a0, sunI:2.3, fill:0x8a7a6a, fillI:.8,  win:0xffb35c, winI:.55, flicker:.05, net:0,   netColor:0xd9a36b, pulse:0,   rain:0, dust:0xe8c99a, cam:[5,3.8,7.2],    look:[0,.35,0], pad:[110,620],hum:0,brick:0xb06e49},
+  red: {sepia:.45,sat:.85, bright:1.03, sky:0xffe2b5, ground:0x2b2a33, sun:0xffdcb0, sunI:2.3, fill:0x8a8aa0, fillI:1,   win:0xffc46b, winI:.95, flicker:.02, net:.7,  netColor:0xe8a060, pulse:.35, rain:0, dust:0xf0d2a6, cam:[6.6,2.3,4.2],  look:[0,.5,0],  pad:[123.47,700],hum:0,brick:0xb06e49},
+  sistema: {sepia:.32,sat:.9,  bright:1.03, sky:0xfff0c8, ground:0x2a2f3a, sun:0xfff0cf, sunI:2.4, fill:0x7f9ac0, fillI:1.2, win:0xffd27a, winI:1.05,flicker:.01, net:1,   netColor:0xe8be80, pulse:.6,  rain:0, dust:0xf2dcb0, cam:[-5.6,3.1,6],   look:[0,.4,0],  pad:[130.81,820],hum:0,brick:0xb06e49},
+  conflicto: {sepia:.5, sat:.35, bright:.85,  sky:0x9a8f86, ground:0x1a1c22, sun:0xb0a090, sunI:1.1, fill:0x405070, fillI:.7,  win:0xff9a40, winI:.35, flicker:.35, net:.35, netColor:0x8a7a6a, pulse:.08, rain:0, dust:0x9a8a7a, cam:[3.2,1.3,5.2],  look:[0,.6,0],  pad:[98,380],hum:0,brick:0x8f5a3e},
+  inundacion: {sepia:.1, sat:.45, bright:.9,   sky:0x7f98b0, ground:0x15202c, sun:0x9fb6cc, sunI:1.3, fill:0x5f86b8, fillI:1.4, win:0xcfe0ff, winI:.25, flicker:.08, net:.4,  netColor:0x77b8c5, pulse:.1,  rain:1, dust:0xa9c4d8, cam:[.5,5.4,6.4],   look:[0,.2,0],  pad:[103.83,450],hum:0,brick:0xb06e49},
+  renacimiento: {sepia:0,  sat:1,   bright:1.05, sky:0xffefdc, ground:0x263957, sun:0xfff2e0, sunI:2.6, fill:0x7bafff, fillI:1.4, win:0xfff1d6, winI:.6,  flicker:0,   net:.55, netColor:0xd5b68b, pulse:.3,  rain:0, dust:0xffe8c8, cam:[-6,2.6,5.2],   look:[0,.4,0],  pad:[146.83,1100],hum:0,brick:0xb06e49},
+  digital: {sepia:0,  sat:1.15,bright:1,    sky:0x9fb4ff, ground:0x0d1830, sun:0xc0d0ff, sunI:1.2, fill:0x5f8cff, fillI:2,   win:0x9ff0ff, winI:1.6, flicker:0,   net:1,   netColor:0xdbf266, pulse:1.2, rain:0, dust:0xdbf266, cam:[4.6,2,6.2],    look:[0,.5,0],  pad:[164.81,1500],hum:1,brick:0xa57455},
+  futuro: {sepia:0,  sat:1.25,bright:1.05, sky:0xb9c8ff, ground:0x101a3a, sun:0xd0dcff, sunI:1.4, fill:0xa3bfff, fillI:2.2, win:0xc8d8ff, winI:1.9, flicker:0,   net:1,   netColor:0xa3bfff, pulse:1.8, rain:0, dust:0xa3bfff, cam:[0,6.8,7.6],    look:[0,.3,0],  pad:[174.61,1900],hum:1,brick:0xa57455}
+};
+const PRESET_ORDER = Object.keys(PRESETS);
+const moodOf = i => PRESETS[chapters[i]?.mood] || PRESETS[PRESET_ORDER[Math.round(i/Math.max(1, chapters.length-1)*(PRESET_ORDER.length-1))]];
 
 /* ---------- Sonido generado (WebAudio, sin archivos) ---------- */
 const audio = {
@@ -55,11 +60,11 @@ const audio = {
   level(){ if (!this.ctx) return; this.master.gain.setTargetAtTime(!this.on ? 0 : this.duck ? .2 : .5, this.ctx.currentTime, .6); },
   setDuck(v){ this.duck = v; this.level(); },
   mood(i){
-    if (!this.ctx) return; const m = MOODS[i], t = this.ctx.currentTime;
+    if (!this.ctx) return; const m = moodOf(i), t = this.ctx.currentTime;
     for (const {o, mul} of this.oscs) o.frequency.setTargetAtTime(m.pad[0]*mul, t, 1.2);
     this.filter.frequency.setTargetAtTime(m.pad[1], t, 1.2);
     this.rainGain.gain.setTargetAtTime(m.rain*.09, t, 1);
-    this.humGain.gain.setTargetAtTime(i >= 6 ? .035 : 0, t, 1.5);
+    this.humGain.gain.setTargetAtTime((m.hum || 0)*.035, t, 1.5);
   },
   whoosh(i){
     if (!this.ctx || !this.on) return; const ctx = this.ctx, t = ctx.currentTime;
@@ -68,7 +73,7 @@ const audio = {
     f.frequency.setValueAtTime(250, t); f.frequency.exponentialRampToValueAtTime(2600, t+.55); f.frequency.exponentialRampToValueAtTime(600, t+1.1);
     const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t+.35); g.gain.exponentialRampToValueAtTime(.001, t+1.2);
     s.connect(f); f.connect(g); g.connect(this.bus); s.start(t); s.stop(t+1.3);
-    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = MOODS[i].pad[0]*4;
+    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = moodOf(i).pad[0]*4;
     const og = ctx.createGain(); og.gain.setValueAtTime(0, t+.3); og.gain.linearRampToValueAtTime(.07, t+.34); og.gain.exponentialRampToValueAtTime(.001, t+2.2);
     o.connect(og); og.connect(this.bus); o.start(t+.3); o.stop(t+2.3);
   }
@@ -128,7 +133,7 @@ function animateYear(from, to){
 function replay(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
 function setChapter(i, read = false){
-  const prev = index; index = Math.max(0, Math.min(chapters.length-1, i)); const c = chapters[index], m = MOODS[index];
+  const prev = index; index = Math.max(0, Math.min(chapters.length-1, i)); const c = chapters[index], m = moodOf(index);
   stopVoice();
   const root = document.documentElement.style;
   root.setProperty('--accent', c.color); root.setProperty('--sepia', m.sepia); root.setProperty('--sat', m.sat); root.setProperty('--bright', m.bright);
@@ -142,6 +147,28 @@ function setChapter(i, read = false){
   audio.mood(index); sceneApi?.update();
   if (read || guided) narrate();
 }
+
+/* ---------- Textos del edificio desde config.js ---------- */
+function applySite(){
+  const t = site.titulo, credits = site.creditos.map(([rol, quien]) => rol+': '+quien).join(' · ');
+  const text = {chip:site.estado+' · '+site.version, lugarPeriodo:[site.edificio, site.lugar, site.periodo].join(' · '), estado:site.estado, aviso:site.aviso,
+    sigla:site.marca.sigla, nombre:site.marca.nombre, lema:site.marca.lema, kicker:(site.lugar+' · '+site.periodo+' · Prototipo').toUpperCase(),
+    subtitulo:site.subtitulo, badge:'PROTOTIPO · '+site.version, expTitulo:site.expediente.titulo, expPie:site.expediente.pie,
+    pieEstado:'Prototipo no oficial ('+site.version+').', creditos:credits};
+  document.querySelectorAll('[data-s]').forEach(el => {
+    const k = el.dataset.s;
+    if (k === 'titulo') { el.textContent = t[0]+' '; const em = document.createElement('em'); em.textContent = t[1]; el.append(em); }
+    else el.textContent = text[k] ?? '';
+  });
+  document.title = site.tituloPestana;
+  const notes = $('bp-notes'); const head = document.createElement('b'); head.textContent = 'PLANO CONCEPTUAL · VISTA CENITAL'; notes.append(head);
+  for (const l of site.plano.lineas) { const sp = document.createElement('span'); sp.textContent = l; notes.append(sp); }
+  const av = document.createElement('em'); av.textContent = site.plano.aviso; notes.append(av);
+  if (site.expediente.mapa) $('map-link').href = 'https://www.openstreetmap.org/search?query='+encodeURIComponent(site.expediente.mapa); else $('map-link').remove();
+  if (!ficha.length) $('dossier-section').remove();
+  $('range').max = chapters.length-1;
+}
+applySite();
 
 chapters.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c.year; b.onclick = () => setChapter(i); $('ticks').append(b); });
 $('range').oninput = e => setChapter(+e.target.value);
@@ -205,18 +232,21 @@ function init3D(T){
     const shape = new T.Shape(); shape.moveTo(-w/2, 0); shape.lineTo(0, .72); shape.lineTo(w/2, 0); shape.closePath();
     const g = new T.ExtrudeGeometry(shape, {depth:d+.08, bevelEnabled:false}); g.translate(0, 0, -d/2-.04); mesh(g, roof, x, h, 0);
     for (const z of [-d/2-.025, d/2+.025]) {
-      for (let k = 0; k < 4; k++) { const xx = x-w/2+.31+k*(w-.62)/3; box(.33, .86, .075, xx, h*.56, z, trim); box(.24, .74, .085, xx, h*.56, z, glass); box(.028, .72, .095, xx, h*.56, z, trim); box(.24, .025, .095, xx, h*.56, z, trim); }
+      for (let k = 0; k < site.maqueta.ventanasFrente; k++) { const xx = x-w/2+.31+k*(w-.62)/Math.max(1, site.maqueta.ventanasFrente-1); box(.33, .86, .075, xx, h*.56, z, trim); box(.24, .74, .085, xx, h*.56, z, glass); box(.028, .72, .095, xx, h*.56, z, trim); box(.24, .025, .095, xx, h*.56, z, trim); }
       box(w, .075, .08, x, h-.12, z, trim); box(w, .08, .08, x, .13, z, trim);
     }
-    for (const sx of [-1, 1]) for (let k = 0; k < 6; k++) { const z = -d/2+.35+k*(d-.7)/5; box(.07, .82, .39, x+sx*(w/2+.02), h*.56, z, trim); box(.08, .70, .29, x+sx*(w/2+.025), h*.56, z, glass); }
+    for (const sx of [-1, 1]) for (let k = 0; k < site.maqueta.ventanasLado; k++) { const z = -d/2+.35+k*(d-.7)/Math.max(1, site.maqueta.ventanasLado-1); box(.07, .82, .39, x+sx*(w/2+.02), h*.56, z, trim); box(.08, .70, .29, x+sx*(w/2+.025), h*.56, z, glass); }
   }
-  nave(-1.18, 2.32, 3.35, 1.25); nave(1.18, 2.32, 3.35, 1.25);
-  box(5.1, .12, 3.8, 0, -.07, 0, new T.MeshStandardMaterial({color:0x26394a}), building);
-  box(.75, .95, .1, -.58, .48, 1.72, glass); box(.75, .95, .1, .58, .48, 1.72, glass);
+  const M = site.maqueta, gap = .04, totalW = M.naves*M.ancho+(M.naves-1)*gap;
+  for (let n = 0; n < M.naves; n++) nave(-totalW/2+M.ancho/2+n*(M.ancho+gap), M.ancho, M.fondo, M.alto);
+  box(totalW+.46, .12, M.fondo+.45, 0, -.07, 0, new T.MeshStandardMaterial({color:0x26394a}), building);
+  const fit = Math.max(1, (Math.max(totalW, M.fondo)+1.4)/5.6);
+  if (M.puertas) for (let n = 0; n < M.naves; n++) { const x = -totalW/2+M.ancho/2+n*(M.ancho+gap); box(.75, .95, .1, x+(n%2 ? -.6 : .6), .48, M.fondo/2+.045, glass); }
   const ring = mesh(new T.RingGeometry(3.12, 3.135, 96), accent, 0, -.13, 0, world, false); ring.rotation.x = -Math.PI/2;
   const waveMat = new T.MeshBasicMaterial({color:chapters[0].color, transparent:true, opacity:0, side:T.DoubleSide, depthWrite:false});
   const wave = new T.Mesh(new T.RingGeometry(3.08, 3.17, 96), waveMat); wave.rotation.x = -Math.PI/2; wave.position.y = -.12; world.add(wave);
   const grid = new T.GridHelper(6.6, 18, 0x42627b, 0x243b51); grid.position.y = -.14; world.add(grid);
+  ring.scale.setScalar(fit); grid.scale.setScalar(fit);
 
   // Red: cableado eléctrico en las primeras épocas, red digital al final
   const network = new T.Group(); building.add(network); const hubPos = new T.Vector3(0, 1.6, 0), ends = [];
@@ -249,7 +279,7 @@ function init3D(T){
   // Estado interpolado entre épocas
   const live = {net:0, pulse:0, rain:0, winI:.55, sunI:2.3, fillI:.8, flicker:0};
   const colorKeys = ['sky', 'ground', 'sun', 'fill', 'win', 'netColor', 'dust'];
-  const liveC = Object.fromEntries(colorKeys.map(k => [k, new T.Color(MOODS[0][k])]));
+  const liveC = Object.fromEntries(colorKeys.map(k => [k, new T.Color(moodOf(0)[k])]));
   const camTarget = new T.Vector3(5, 3.8, 7.2), lookTarget = new T.Vector3(0, .35, 0), lookNow = lookTarget.clone(), tmpC = new T.Color();
   let bump = 0, waveT = 1, flickT = 0;
 
@@ -264,8 +294,8 @@ function init3D(T){
   function textWrap(ctx, str, x, y, max, line){ let row = ''; for (const word of str.split(' ')) { const test = row ? row+' '+word : word; if (ctx.measureText(test).width > max && row) { ctx.fillText(row, x, y); row = word; y += line; } else row = test; } ctx.fillText(row, x, y); return y+line; }
   function base(ctx, cv){ ctx.clearRect(0, 0, cv.width, cv.height); ctx.fillStyle = '#101e30'; ctx.beginPath(); ctx.roundRect(2, 2, cv.width-4, cv.height-4, 22); ctx.fill(); ctx.strokeStyle = '#52627b'; ctx.lineWidth = 3; ctx.stroke(); }
   header = panel(2.5, .30, 1200, 144, null, (ctx, cv) => {
-    base(ctx, cv); ctx.fillStyle = '#dbf266'; ctx.font = 'bold 34px sans-serif'; ctx.fillText('PROTOTIPO  /  EL EDIFICIO DEL TIEMPO', 34, 55);
-    ctx.fillStyle = '#b9c9dd'; ctx.font = '26px sans-serif'; ctx.fillText('Versión no oficial · 1905 — FUTURO · Maqueta conceptual', 34, 103);
+    base(ctx, cv); ctx.fillStyle = '#dbf266'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(('PROTOTIPO  /  '+site.titulo.join(' ')).toUpperCase().replace(/\.$/, ''), 34, 55);
+    ctx.fillStyle = '#b9c9dd'; ctx.font = '26px sans-serif'; ctx.fillText('Versión no oficial · '+site.edificio+' · '+site.periodo.toUpperCase()+' · Maqueta conceptual', 34, 103);
   }); header.position.set(0, 1.13, -2.55);
   card = panel(1.25, 1.12, 1000, 896, null, (ctx, cv) => {
     base(ctx, cv); const c = chapters[index]; ctx.fillStyle = c.color; ctx.font = 'bold 30px sans-serif'; ctx.fillText(c.tag, 44, 64);
@@ -274,10 +304,10 @@ function init3D(T){
     ctx.fillStyle = '#b6c7d9'; ctx.font = '25px sans-serif'; textWrap(ctx, c.note, 44, y, 912, 34);
     ctx.fillStyle = '#dbf266'; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'right'; ctx.fillText('PROTOTIPO', 956, 860); ctx.textAlign = 'left';
   }); card.position.set(.91, .34, -2.55);
-  slider = panel(2.48, .29, 1240, 145, uv => setChapter(Math.round(T.MathUtils.clamp((uv.x-.065)/.87, 0, 1)*7)), (ctx, cv) => {
+  slider = panel(2.48, .29, 1240, 145, uv => setChapter(Math.round(T.MathUtils.clamp((uv.x-.065)/.87, 0, 1)*(chapters.length-1))), (ctx, cv) => {
     base(ctx, cv); ctx.font = 'bold 22px sans-serif'; ctx.fillStyle = '#d2ddeb'; ctx.fillText('ARRASTRA EL TIEMPO', 35, 32);
     ctx.strokeStyle = '#62738b'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(80, 76); ctx.lineTo(1160, 76); ctx.stroke();
-    chapters.forEach((c, i) => { const x = 80+i*1080/7; ctx.fillStyle = i === index ? c.color : '#a5b4c9'; ctx.beginPath(); ctx.arc(x, 76, i === index ? 15 : 7, 0, Math.PI*2); ctx.fill(); ctx.font = i === index ? 'bold 23px sans-serif' : '22px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(c.year, x, 125); });
+    chapters.forEach((c, i) => { const x = 80+i*1080/Math.max(1, chapters.length-1); ctx.fillStyle = i === index ? c.color : '#a5b4c9'; ctx.beginPath(); ctx.arc(x, 76, i === index ? 15 : 7, 0, Math.PI*2); ctx.fill(); ctx.font = i === index ? 'bold 23px sans-serif' : '22px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(c.year, x, 125); });
     ctx.textAlign = 'left';
   }); slider.position.set(0, -.43, -2.55);
   function button(label, x, fn){ const p = panel(.57, .18, 456, 144, fn, (ctx, cv) => { base(ctx, cv); ctx.fillStyle = '#dbf266'; ctx.font = 'bold 37px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(label, 228, 86); ctx.textAlign = 'left'; }); p.position.set(x, -.71, -2.55); return p; }
@@ -285,12 +315,12 @@ function init3D(T){
   button('Relato', .31, () => { audio.init(); if ($('voice').textContent === 'Detener relato') stopGuide(); else narrate(); }); button('Salir', .92, () => xrSession?.end());
 
   function update(){
-    const c = chapters[index], m = MOODS[index];
+    const c = chapters[index], m = moodOf(index);
     accent.color.set(c.color); waveMat.color.set(c.color); lines.color.set(c.color);
-    brick.color.set(index === 3 ? 0x8f5a3e : index >= 6 ? 0xa57455 : 0xb06e49);
+    brick.color.set(m.brick ?? 0xb06e49);
     const aspect = $('view').clientWidth/Math.max(1, $('view').clientHeight), k = renderer.xr.isPresenting ? 1 : aspect < 1.1 ? 1.6 : aspect < 1.5 ? 1.35 : 1;
-    if (plan) { camTarget.set(0, 8.4, 1.6).multiplyScalar(k); lookTarget.set(0, 0, 0); lines.color.set(0xe6f3ff); lines.opacity = .95; }
-    else { camTarget.set(...m.cam).multiplyScalar(k); lookTarget.set(...m.look); lines.opacity = .38; }
+    if (plan) { camTarget.set(0, 8.4, 1.6).multiplyScalar(k*fit); lookTarget.set(0, 0, 0); lines.color.set(0xe6f3ff); lines.opacity = .95; }
+    else { camTarget.set(...m.cam).multiplyScalar(k*fit); lookTarget.set(...m.look); lines.opacity = .38; }
     for (const p of exhibit.children) { const d = p.userData; if (d.draw) { d.draw(d.ctx, d.cv); d.tex.needsUpdate = true; } }
   }
   function burst(){ bump = 1; waveT = 0; }
@@ -331,7 +361,7 @@ function init3D(T){
 
   let time = 0, clock = 0;
   renderer.setAnimationLoop(t => {
-    const dt = Math.min(.05, (t-time)/1000 || 0); time = t; clock += dt; const m = MOODS[index];
+    const dt = Math.min(.05, (t-time)/1000 || 0); time = t; clock += dt; const m = moodOf(index);
     // Interpolación suave hacia la época actual
     const kk = 1-Math.exp(-dt*1.8);
     for (const [key, target] of [['net', m.net], ['pulse', m.pulse], ['rain', m.rain], ['winI', m.winI], ['sunI', m.sunI], ['fillI', m.fillI], ['flicker', m.flicker]]) live[key] += (target-live[key])*kk;
@@ -353,10 +383,10 @@ function init3D(T){
     if (rain.visible) { const rp = rainGeo.attributes.position.array; for (let i = 0; i < rp.length; i += 6) { rp[i+1] -= dt*6; rp[i+4] -= dt*6; if (rp[i+4] < -.15) { rp[i+1] += 3.6; rp[i+4] += 3.6; } } rainGeo.attributes.position.needsUpdate = true; }
     // Impulso al cambiar de época
     if (bump > 0) bump = Math.max(0, bump-dt*1.6); building.scale.setScalar(1+.03*Math.sin(bump*Math.PI));
-    if (waveT < 1) { waveT = Math.min(1, waveT+dt*.9); wave.scale.setScalar(1+waveT*.55); waveMat.opacity = (1-waveT)*.9; }
+    if (waveT < 1) { waveT = Math.min(1, waveT+dt*.9); wave.scale.setScalar(fit*(1+waveT*.55)); waveMat.opacity = (1-waveT)*.9; }
     if (spinning && !down) angle += dt*.15; building.rotation.y = angle;
     if (renderer.xr.isPresenting) {
-      for (const c of controls) if (c.userData.drag) { const h = hit(c); if (h?.object === slider) { const i = Math.round(T.MathUtils.clamp((h.uv.x-.065)/.87, 0, 1)*7); if (i !== index) setChapter(i); } }
+      for (const c of controls) if (c.userData.drag) { const h = hit(c); if (h?.object === slider) { const i = Math.round(T.MathUtils.clamp((h.uv.x-.065)/.87, 0, 1)*(chapters.length-1)); if (i !== index) setChapter(i); } }
     } else {
       // Plano de cámara por época con ligera deriva
       const kc = reduceMotion ? 1 : 1-Math.exp(-dt*1.1);

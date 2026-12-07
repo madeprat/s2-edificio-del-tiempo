@@ -55,3 +55,6 @@
 .dossier-src{display:flex;gap:10px;flex-wrap:wrap}
 .dossier-foot{font-size:11px;color:var(--muted);margin:16px 0 0}
 @media(max-width:750px){.dossier{padding:20px 16px}.bp-notes{left:12px;right:12px;top:auto;bottom:60px;text-align:left}}
+/* v0.4 · Créditos */
+#splash small span{display:block}#splash .credits{margin-top:10px;color:#d9a36b;font-size:12px;letter-spacing:.5px}
+footer p{margin:0 0 6px}footer .credits{color:#c9d4e3}

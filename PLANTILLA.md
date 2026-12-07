@@ -1,0 +1,34 @@
+# Cómo crear una experiencia para otro edificio
+
+El motor (`app.js`, `style.css`, `index.html`) es común. Cada edificio se define con tres archivos de contenido.
+
+## 1. Copiar el proyecto
+Crear un repositorio nuevo a partir de este (por ejemplo `nombre-edificio-del-tiempo`) y activar GitHub Pages desde `main` / raíz.
+
+## 2. `config.js`: identidad y maqueta
+- `estado`, `aviso`, `version`: marcado de prototipo y aviso legal visible en la franja superior.
+- `marca`: sigla, nombre y lema de la cabecera. Usar la marca del cliente solo con su autorización.
+- `titulo`, `edificio`, `lugar`, `periodo`, `subtitulo`: textos de portada.
+- `creditos`: lista de pares `[rol, persona]` que aparecen en la portada y el pie.
+- `expediente`: título, nota de fuentes y dirección para el enlace de OpenStreetMap (vacío para ocultarlo).
+- `plano`: líneas que se muestran en el «Modo plano» y aviso de que no es la planta real.
+- `maqueta`: número de naves a dos aguas, ancho, fondo, alto, ventanas por fachada y puertas. Es una maqueta conceptual, no a escala.
+
+## 3. `historia.js`: hitos
+Cada hito lleva:
+- `year`, `tag`, `title`, `color`: cabecera del hito.
+- `mood`: ambientación (`origen`, `red`, `sistema`, `conflicto`, `inundacion`, `renacimiento`, `digital`, `futuro`).
+- `body`: texto escrito; `voice`: relato hablado, frase a frase (cada frase es un subtítulo).
+- `note`: cautela historiográfica (qué está verificado y qué no).
+- `source`: enlace a la fuente principal.
+
+El número de hitos es libre: la línea temporal, el deslizador y los paneles de RV se adaptan.
+
+## 4. `ficha.js`: expediente de datos públicos
+Lista de tarjetas `{k, v, src}`, donde `src` son pares `[nombre de la fuente, URL]`. Dejar la lista vacía oculta la sección.
+
+## Criterios de contenido
+- Solo datos publicados o de archivo, cada uno con su fuente.
+- Separar lo verificado de lo interpretado (campo `note`).
+- No incluir fotografías ni planos sin licencia o autorización escrita.
+- No usar nombres, marcas ni información interna del cliente sin su permiso.
