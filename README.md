@@ -1,5 +1,7 @@
 # El edificio del tiempo · La Centrifugadora
 
+> **Estado: PROTOTIPO NO OFICIAL (v0.2).** Demostración conceptual en desarrollo. No es una publicación oficial de S2 Grupo. La página se marca como prototipo en la portada, la cabecera, el visor, los paneles XR y el pie, y lleva `noindex` para que no aparezca en buscadores.
+
 Prototipo web independiente para Meta Quest y navegador convencional, inspirado en la arquitectura del simulacro de continuidad MR (WebXR + Three.js + hosting estático). No requiere APK, cuenta, backend, ni permisos para acceder a planos internos. La maqueta es conceptual: no reproduce la geometría ni la distribución real.
 
 ## Publicación en GitHub Pages
@@ -18,10 +20,25 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 ## Archivos
 - index.html y style.css: experiencia de museo digital.
 - historia.js: ocho hitos, narración, cautelas y fuentes.
-- app.js: maqueta low-poly generada con geometrías, escena WebXR, controles, narración y visita guiada.
+- app.js: maqueta low-poly, ambientación por época (luz, cámara, partículas, sonido generado con WebAudio), subtítulos generada con geometrías, escena WebXR, controles, narración y visita guiada.
 
 ## Validación pendiente
 - Probar físicamente en Quest 3 con navegador actualizado: permisos XR, passthrough, puntero y arrastre, voz, legibilidad y rendimiento.
 - Sustituir la maqueta conceptual por una geometría exterior basada en fotos públicas o documentación autorizada. No se ha reconstruido la planta real.
 - Revisar el relato con documentación primaria: discrepancia 1905/1910, promotor inicial, usos históricos. No se presentan daños de la riada ni actividad de guerra como hechos del inmueble.
 - Obtener autorización corporativa antes de publicar el nombre/marca y contenidos institucionales. No se incluyen logotipos gráficos oficiales ni información interna.
+
+## Registro de cambios
+
+### v0.2 · 2026-12-08
+- Marcado de prototipo no oficial: portada de entrada, franja superior, distintivo en el visor, paneles XR, título de la pestaña, pie y `noindex`.
+- Portada de entrada con «Visita guiada» o «Explorar libremente» (desbloquea el audio en el navegador).
+- Ambientación por época: gradación de color (sepia → color), luz, parpadeo de ventanas en 1936, lluvia en 1957, red eléctrica (cobre) que se convierte en red digital (lima) con pulsos de energía o datos.
+- Plano de cámara propio para cada hito con transición suave, onda en el suelo e impulso de la maqueta al cambiar de época.
+- Sonido generado sin archivos: fondo armónico por época, lluvia, zumbido digital, transición y campanilla; se atenúa mientras habla el relato. Botón «Sonido».
+- Relato frase a frase con subtítulos y selección automática de la mejor voz en español disponible (evita además los cortes de Chrome en locuciones largas).
+- Año animado (cuenta de un año a otro y efecto de decodificación en «FUTURO»), entrada escalonada del texto, destello de transición, viñeteado y grano de película.
+- Barra de progreso de la visita guiada, navegación con flechas del teclado y respeto de «reducir movimiento».
+
+### v0.1
+- Prototipo inicial: motor 3D, WebXR y controles.
