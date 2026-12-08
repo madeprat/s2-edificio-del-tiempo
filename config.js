@@ -1,16 +1,17 @@
 // Configuración del edificio. Para crear otra experiencia, edita este archivo,
 // historia.js (hitos) y ficha.js (datos públicos). El motor (app.js) no se toca.
 export const site = {
-  version: 'v0.6',
-  estado: 'PROTOTIPO NO OFICIAL',
-  aviso: 'Demostración conceptual en desarrollo. No es una publicación oficial.',
-  tituloPestana: 'Prototipo · La Centrifugadora',
+  version: 'v0.7',
+  // Frase única de independencia (aparece una vez en la portada y en el pie).
+  aviso: 'Proyecto independiente basado en fuentes públicas',
+  avisoLargo: 'Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La maqueta y la ambientación de cada época son recreaciones libres.',
+  tituloPestana: 'La Centrifugadora · Experiencias Patrimoniales Inmersivas',
 
-  marca: {sigla: '', nombre: 'EXPERIENCIAS PATRIMONIALES INMERSIVAS', lema: 'PROTOTIPO'},   // sigla vacía = sin logotipo
+  marca: {sigla: '', nombre: 'EXPERIENCIAS PATRIMONIALES INMERSIVAS', lema: ''},   // sigla vacía = sin logotipo
   titulo: ['La', 'Centrifugadora.'],          // segunda parte en cursiva
   edificio: 'La Centrifugadora',
   lugar: 'El Grao · Valencia',
-  periodo: '1905 — Futuro',
+  periodo: '1905 — hoy',
   subtitulo: 'De la energía que transformó una ciudad a la inteligencia que protege su futuro.',
 
   presenta: 'Experiencias Patrimoniales Inmersivas',   // «… presenta»

@@ -151,13 +151,14 @@ function setChapter(i, read = false){
 /* ---------- Textos del edificio desde config.js ---------- */
 function applySite(){
   const t = site.titulo, credits = site.creditos.map(([rol, quien]) => rol+': '+quien).join(' · ');
-  const text = {chip:site.estado+' · '+site.version, lugarPeriodo:[site.lugar, site.periodo].join(' · '), estado:site.estado, aviso:site.aviso,
-    sigla:site.marca.sigla, nombre:site.marca.nombre, lema:site.marca.lema, kicker:(site.lugar+' · '+site.periodo+' · Prototipo').toUpperCase(),
-    subtitulo:site.subtitulo, badge:'PROTOTIPO · '+site.version, expTitulo:site.expediente.titulo, expPie:site.expediente.pie,
-    pieEstado:'Prototipo no oficial ('+site.version+').', creditos:credits,
-    presenta:site.presenta ? site.presenta+' presenta' : '', presentaCorto:site.presenta && site.presenta.toUpperCase() !== site.marca.nombre.toUpperCase() ? site.presenta+' presenta' : '', autor:site.autor ? 'por '+site.autor : '',
-    copy:'© '+site.derechos.anio+' '+site.derechos.titular+'. Todos los derechos reservados.',
-    derechos:'© '+site.derechos.anio+' '+site.derechos.titular+'. Todos los derechos reservados. Queda prohibida la reproducción, distribución, comunicación pública o transformación, total o parcial, de esta experiencia, su código, textos, diseño y concepto sin autorización previa y por escrito del titular. Las marcas y fuentes citadas pertenecen a sus respectivos titulares.'};
+  const roles = site.creditos.filter(([, quien]) => quien === site.derechos.titular).map(([rol]) => rol.toLowerCase()).join(', ');
+  const otros = site.creditos.filter(([, quien]) => quien !== site.derechos.titular).map(([rol, quien]) => rol+': '+quien+'. ').join('');
+  const text = {lugarPeriodo:[site.lugar, site.periodo].join(' · '),
+    sigla:site.marca.sigla, nombre:site.marca.nombre, kicker:(site.lugar+' · '+site.periodo).toUpperCase(),
+    subtitulo:site.subtitulo, expTitulo:site.expediente.titulo, expPie:site.expediente.pie,
+    presenta:site.presenta ? site.presenta+' presenta' : '', autor:site.autor ? 'una experiencia de '+site.autor : '',
+    copy:'© '+site.derechos.anio+' · Todos los derechos reservados · '+site.aviso,
+    derechos:'© '+site.derechos.anio+' '+site.derechos.titular+(roles ? ' ('+roles+')' : '')+'. '+otros+'Todos los derechos reservados. Queda prohibida la reproducción, distribución, comunicación pública o transformación, total o parcial, de esta experiencia, su código, textos, diseño y concepto sin autorización previa y por escrito del titular. '+site.avisoLargo+' Las marcas y fuentes citadas pertenecen a sus respectivos titulares.'};
   document.querySelectorAll('[data-s]').forEach(el => {
     const k = el.dataset.s;
     if (k === 'titulo') { el.textContent = t[0]+' '; const em = document.createElement('em'); em.textContent = t[1]; el.append(em); }
@@ -299,16 +300,15 @@ function init3D(T){
   function textWrap(ctx, str, x, y, max, line){ let row = ''; for (const word of str.split(' ')) { const test = row ? row+' '+word : word; if (ctx.measureText(test).width > max && row) { ctx.fillText(row, x, y); row = word; y += line; } else row = test; } ctx.fillText(row, x, y); return y+line; }
   function base(ctx, cv){ ctx.clearRect(0, 0, cv.width, cv.height); ctx.fillStyle = '#101e30'; ctx.beginPath(); ctx.roundRect(2, 2, cv.width-4, cv.height-4, 22); ctx.fill(); ctx.strokeStyle = '#52627b'; ctx.lineWidth = 3; ctx.stroke(); }
   header = panel(2.5, .30, 1200, 144, null, (ctx, cv) => {
-    base(ctx, cv); ctx.fillStyle = '#dbf266'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(('PROTOTIPO  /  '+site.titulo.join(' ')).toUpperCase().replace(/\.$/, ''), 34, 55);
-    ctx.fillStyle = '#b9c9dd'; ctx.font = '26px sans-serif'; ctx.fillText('Versión no oficial · '+site.lugar+' · '+site.periodo.toUpperCase()+' · Maqueta conceptual', 34, 103);
+    base(ctx, cv); ctx.fillStyle = '#dbf266'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(site.titulo.join(' ').toUpperCase().replace(/\.$/, ''), 34, 55);
+    ctx.fillStyle = '#b9c9dd'; ctx.font = '26px sans-serif'; ctx.fillText(site.lugar+' · '+site.periodo+' · Maqueta conceptual', 34, 103);
   }); header.position.set(0, 1.13, -2.55);
   card = panel(1.25, 1.12, 1000, 896, null, (ctx, cv) => {
     base(ctx, cv); const c = chapters[index]; ctx.fillStyle = c.color; ctx.font = 'bold 30px sans-serif'; ctx.fillText(c.tag, 44, 64);
     ctx.font = '100px sans-serif'; ctx.fillText(c.year, 44, 180); ctx.fillStyle = '#fff'; ctx.font = 'bold 50px sans-serif';
     let y = textWrap(ctx, c.title, 44, 252, 912, 58)+20; ctx.font = '36px sans-serif'; ctx.fillStyle = '#e2eaf5'; y = textWrap(ctx, c.body, 44, y, 912, 48)+24;
     ctx.fillStyle = '#b6c7d9'; ctx.font = '25px sans-serif'; textWrap(ctx, c.note, 44, y, 912, 34);
-    ctx.fillStyle = '#dbf266'; ctx.font = 'bold 22px sans-serif'; ctx.textAlign = 'right'; ctx.fillText('PROTOTIPO', 956, 860); ctx.textAlign = 'left';
-  }); card.position.set(.91, .34, -2.55);
+      }); card.position.set(.91, .34, -2.55);
   slider = panel(2.48, .29, 1240, 145, uv => setChapter(Math.round(T.MathUtils.clamp((uv.x-.065)/.87, 0, 1)*(chapters.length-1))), (ctx, cv) => {
     base(ctx, cv); ctx.font = 'bold 22px sans-serif'; ctx.fillStyle = '#d2ddeb'; ctx.fillText('ARRASTRA EL TIEMPO', 35, 32);
     ctx.strokeStyle = '#62738b'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(80, 76); ctx.lineTo(1160, 76); ctx.stroke();
@@ -402,5 +402,5 @@ function init3D(T){
     renderer.render(scene, camera);
   });
   sceneApi = {update, burst, blueprint, reset:() => { angle = plan ? 0 : .45; }}; update();
-  $('status').textContent = 'Prototipo · Visor 3D activo. Arrastra la maqueta para girarla. En Meta Quest abre esta página por HTTPS y selecciona RV o realidad mixta si está disponible.';
+  $('status').textContent = 'Visor 3D activo. Arrastra la maqueta para girarla. En Meta Quest abre esta página por HTTPS y selecciona RV o realidad mixta si está disponible.';
 }

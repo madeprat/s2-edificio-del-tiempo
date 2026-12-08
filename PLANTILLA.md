@@ -6,7 +6,8 @@ El motor (`app.js`, `style.css`, `index.html`) es común. Cada edificio se defin
 Crear un repositorio nuevo a partir de este (por ejemplo `nombre-edificio-del-tiempo`) y activar GitHub Pages desde `main` / raíz.
 
 ## 2. `config.js`: identidad y maqueta
-- `estado`, `aviso`, `version`: marcado de prototipo y aviso legal visible en la franja superior.
+- `aviso`, `avisoLargo`, `version`: frase de independencia (corta en la portada, completa en el pie) y versión.
+- `presenta`, `autor`, `derechos`: línea «… presenta», autoría y titular del copyright.
 - `marca`: sigla, nombre y lema de la cabecera. Usar la marca del cliente solo con su autorización.
 - `titulo`, `edificio`, `lugar`, `periodo`, `subtitulo`: textos de portada.
 - `creditos`: lista de pares `[rol, persona]` que aparecen en la portada y el pie.

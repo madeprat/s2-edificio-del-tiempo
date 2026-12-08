@@ -1,6 +1,6 @@
 # La Centrifugadora · Experiencia patrimonial inmersiva
 
-> **Estado: PROTOTIPO NO OFICIAL (v0.6).** Demostración conceptual en desarrollo. No es una publicación oficial. La página se marca como prototipo en la portada, la cabecera, el visor, los paneles XR y el pie, y lleva `noindex` para que no aparezca en buscadores.
+> **Versión v0.7.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
 
 Prototipo web independiente para Meta Quest y navegador convencional, inspirado en la arquitectura del simulacro de continuidad MR (WebXR + Three.js + hosting estático). No requiere APK, cuenta, backend, ni permisos para acceder a planos internos. La maqueta es conceptual: no reproduce la geometría ni la distribución real.
 
@@ -43,6 +43,12 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - Obtener autorización corporativa antes de publicar el nombre/marca y contenidos institucionales. No se incluyen logotipos gráficos oficiales ni información interna.
 
 ## Registro de cambios
+
+### v0.7 · 2026-12-08
+- Carátula reordenada como unos créditos: quién presenta, de quién es, título, lugar y época, acciones y una única línea legal.
+- Eliminadas las menciones a «prototipo» (franja, cabecera, visor, expediente, paneles RV y estado).
+- Aviso de independencia una sola vez en la carátula y, completo, en el pie junto a los derechos; el nombre del autor aparece una vez en cada lugar.
+- Periodo «1905 — hoy».
 
 ### v0.6 · 2026-12-08
 - Título de la experiencia: «La Centrifugadora» (sustituye a «El edificio del tiempo»).
