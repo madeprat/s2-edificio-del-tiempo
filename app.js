@@ -151,11 +151,11 @@ function setChapter(i, read = false){
 /* ---------- Textos del edificio desde config.js ---------- */
 function applySite(){
   const t = site.titulo, credits = site.creditos.map(([rol, quien]) => rol+': '+quien).join(' · ');
-  const text = {chip:site.estado+' · '+site.version, lugarPeriodo:[site.edificio, site.lugar, site.periodo].join(' · '), estado:site.estado, aviso:site.aviso,
+  const text = {chip:site.estado+' · '+site.version, lugarPeriodo:[site.lugar, site.periodo].join(' · '), estado:site.estado, aviso:site.aviso,
     sigla:site.marca.sigla, nombre:site.marca.nombre, lema:site.marca.lema, kicker:(site.lugar+' · '+site.periodo+' · Prototipo').toUpperCase(),
     subtitulo:site.subtitulo, badge:'PROTOTIPO · '+site.version, expTitulo:site.expediente.titulo, expPie:site.expediente.pie,
     pieEstado:'Prototipo no oficial ('+site.version+').', creditos:credits,
-    presenta:site.presenta ? site.presenta+' presenta' : '', presentaCorto:site.presenta ? site.presenta+' presenta' : '', autor:site.autor ? 'por '+site.autor : '',
+    presenta:site.presenta ? site.presenta+' presenta' : '', presentaCorto:site.presenta && site.presenta.toUpperCase() !== site.marca.nombre.toUpperCase() ? site.presenta+' presenta' : '', autor:site.autor ? 'por '+site.autor : '',
     copy:'© '+site.derechos.anio+' '+site.derechos.titular+'. Todos los derechos reservados.',
     derechos:'© '+site.derechos.anio+' '+site.derechos.titular+'. Todos los derechos reservados. Queda prohibida la reproducción, distribución, comunicación pública o transformación, total o parcial, de esta experiencia, su código, textos, diseño y concepto sin autorización previa y por escrito del titular. Las marcas y fuentes citadas pertenecen a sus respectivos titulares.'};
   document.querySelectorAll('[data-s]').forEach(el => {
@@ -164,6 +164,7 @@ function applySite(){
     else el.textContent = text[k] ?? '';
   });
   document.title = site.tituloPestana;
+  if (!site.marca.sigla) document.querySelector('.brand b').remove();
   for (const [name, content] of [['author', site.autor], ['copyright', '© '+site.derechos.anio+' '+site.derechos.titular]]) { const m = document.createElement('meta'); m.name = name; m.content = content; document.head.append(m); }
   const notes = $('bp-notes'); const head = document.createElement('b'); head.textContent = 'PLANO CONCEPTUAL · VISTA CENITAL'; notes.append(head);
   for (const l of site.plano.lineas) { const sp = document.createElement('span'); sp.textContent = l; notes.append(sp); }
@@ -299,7 +300,7 @@ function init3D(T){
   function base(ctx, cv){ ctx.clearRect(0, 0, cv.width, cv.height); ctx.fillStyle = '#101e30'; ctx.beginPath(); ctx.roundRect(2, 2, cv.width-4, cv.height-4, 22); ctx.fill(); ctx.strokeStyle = '#52627b'; ctx.lineWidth = 3; ctx.stroke(); }
   header = panel(2.5, .30, 1200, 144, null, (ctx, cv) => {
     base(ctx, cv); ctx.fillStyle = '#dbf266'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(('PROTOTIPO  /  '+site.titulo.join(' ')).toUpperCase().replace(/\.$/, ''), 34, 55);
-    ctx.fillStyle = '#b9c9dd'; ctx.font = '26px sans-serif'; ctx.fillText('Versión no oficial · '+site.edificio+' · '+site.periodo.toUpperCase()+' · Maqueta conceptual', 34, 103);
+    ctx.fillStyle = '#b9c9dd'; ctx.font = '26px sans-serif'; ctx.fillText('Versión no oficial · '+site.lugar+' · '+site.periodo.toUpperCase()+' · Maqueta conceptual', 34, 103);
   }); header.position.set(0, 1.13, -2.55);
   card = panel(1.25, 1.12, 1000, 896, null, (ctx, cv) => {
     base(ctx, cv); const c = chapters[index]; ctx.fillStyle = c.color; ctx.font = 'bold 30px sans-serif'; ctx.fillText(c.tag, 44, 64);

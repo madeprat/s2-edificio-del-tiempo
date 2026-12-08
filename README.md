@@ -1,12 +1,12 @@
-# El edificio del tiempo · La Centrifugadora
+# La Centrifugadora · Experiencia patrimonial inmersiva
 
-> **Estado: PROTOTIPO NO OFICIAL (v0.5).** Demostración conceptual en desarrollo. No es una publicación oficial de S2 Grupo. La página se marca como prototipo en la portada, la cabecera, el visor, los paneles XR y el pie, y lleva `noindex` para que no aparezca en buscadores.
+> **Estado: PROTOTIPO NO OFICIAL (v0.6).** Demostración conceptual en desarrollo. No es una publicación oficial. La página se marca como prototipo en la portada, la cabecera, el visor, los paneles XR y el pie, y lleva `noindex` para que no aparezca en buscadores.
 
 Prototipo web independiente para Meta Quest y navegador convencional, inspirado en la arquitectura del simulacro de continuidad MR (WebXR + Three.js + hosting estático). No requiere APK, cuenta, backend, ni permisos para acceder a planos internos. La maqueta es conceptual: no reproduce la geometría ni la distribución real.
 
 ## Créditos y derechos
 
-*Experiencias Patrimoniales Inmersivas* presenta *El edificio del tiempo*, por Juan Antonio Pratdesaba.
+*Experiencias Patrimoniales Inmersivas* presenta *La Centrifugadora*, por Juan Antonio Pratdesaba.
 
 Idea e investigación histórica: Juan Antonio Pratdesaba Castro.
 
@@ -43,6 +43,11 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - Obtener autorización corporativa antes de publicar el nombre/marca y contenidos institucionales. No se incluyen logotipos gráficos oficiales ni información interna.
 
 ## Registro de cambios
+
+### v0.6 · 2026-12-08
+- Título de la experiencia: «La Centrifugadora» (sustituye a «El edificio del tiempo»).
+- Sin marca de S2 Grupo en portada, cabecera ni aviso; la cabecera muestra «Experiencias Patrimoniales Inmersivas». S2 Grupo solo aparece como dato histórico (hito 2024 y expediente).
+- Configuración: `sigla` vacía oculta el logotipo de la cabecera.
 
 ### v0.5 · 2026-12-08
 - Portada «Experiencias Patrimoniales Inmersivas presenta · El edificio del tiempo · por Juan Antonio Pratdesaba».

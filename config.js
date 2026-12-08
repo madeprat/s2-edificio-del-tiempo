@@ -1,15 +1,15 @@
 // Configuración del edificio. Para crear otra experiencia, edita este archivo,
 // historia.js (hitos) y ficha.js (datos públicos). El motor (app.js) no se toca.
 export const site = {
-  version: 'v0.5',
+  version: 'v0.6',
   estado: 'PROTOTIPO NO OFICIAL',
-  aviso: 'Demostración conceptual en desarrollo. No es una publicación oficial de S2 Grupo.',
-  tituloPestana: 'Prototipo · La Centrifugadora · El edificio del tiempo',
+  aviso: 'Demostración conceptual en desarrollo. No es una publicación oficial.',
+  tituloPestana: 'Prototipo · La Centrifugadora',
 
-  marca: {sigla: 'S2', nombre: 'GRUPO', lema: 'EXPERIENCIA PATRIMONIAL · PROTOTIPO'},
-  titulo: ['El edificio', 'del tiempo.'],          // segunda parte en cursiva
+  marca: {sigla: '', nombre: 'EXPERIENCIAS PATRIMONIALES INMERSIVAS', lema: 'PROTOTIPO'},   // sigla vacía = sin logotipo
+  titulo: ['La', 'Centrifugadora.'],          // segunda parte en cursiva
   edificio: 'La Centrifugadora',
-  lugar: 'Valencia',
+  lugar: 'El Grao · Valencia',
   periodo: '1905 — Futuro',
   subtitulo: 'De la energía que transformó una ciudad a la inteligencia que protege su futuro.',
 
@@ -23,7 +23,7 @@ export const site = {
 
   expediente: {
     titulo: 'La Centrifugadora, en datos',
-    pie: 'Recopilación de información publicada por la promotora, S2 Grupo y prensa. No se han usado planos, fotografías ni documentación interna.',
+    pie: 'Recopilación de información publicada por la promotora, las empresas ocupantes y prensa. No se han usado planos, fotografías ni documentación interna.',
     mapa: 'Carrer de les Illes Canàries 86, València'   // búsqueda en OpenStreetMap; vacío para ocultar
   },
 
