@@ -1,7 +1,7 @@
 // Configuración del edificio. Para crear otra experiencia, edita este archivo,
 // historia.js (hitos) y ficha.js (datos públicos). El motor (app.js) no se toca.
 export const site = {
-  version: 'v0.4',
+  version: 'v0.5',
   estado: 'PROTOTIPO NO OFICIAL',
   aviso: 'Demostración conceptual en desarrollo. No es una publicación oficial de S2 Grupo.',
   tituloPestana: 'Prototipo · La Centrifugadora · El edificio del tiempo',
@@ -12,6 +12,10 @@ export const site = {
   lugar: 'Valencia',
   periodo: '1905 — Futuro',
   subtitulo: 'De la energía que transformó una ciudad a la inteligencia que protege su futuro.',
+
+  presenta: 'Experiencias Patrimoniales Inmersivas',   // «… presenta»
+  autor: 'Juan Antonio Pratdesaba',                   // «por …»
+  derechos: {titular: 'Juan Antonio Pratdesaba Castro', anio: 2026},
 
   creditos: [
     ['Idea e investigación histórica', 'Juan Antonio Pratdesaba Castro']

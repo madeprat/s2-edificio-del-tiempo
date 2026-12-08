@@ -58,3 +58,10 @@
 /* v0.4 · Créditos */
 #splash small span{display:block}#splash .credits{margin-top:10px;color:#d9a36b;font-size:12px;letter-spacing:.5px}
 footer p{margin:0 0 6px}footer .credits{color:#c9d4e3}
+/* v0.5 · Presentación y derechos */
+.presents{display:block;margin-top:26px;font-size:12px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:#c9d4e3}
+#splash h1{margin-top:10px}
+.byline{display:block;font-family:Georgia,serif;font-style:italic;font-size:clamp(17px,2.2vw,22px);color:#e6d3bd;margin:-2px 0 14px}
+.presents-inline{display:block;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:6px}
+footer .rights{font-size:10px;color:#7f8ea5;line-height:1.5}
+#splash .rights{margin-bottom:6px;color:#9fb0c6}

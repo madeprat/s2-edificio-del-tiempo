@@ -154,13 +154,17 @@ function applySite(){
   const text = {chip:site.estado+' · '+site.version, lugarPeriodo:[site.edificio, site.lugar, site.periodo].join(' · '), estado:site.estado, aviso:site.aviso,
     sigla:site.marca.sigla, nombre:site.marca.nombre, lema:site.marca.lema, kicker:(site.lugar+' · '+site.periodo+' · Prototipo').toUpperCase(),
     subtitulo:site.subtitulo, badge:'PROTOTIPO · '+site.version, expTitulo:site.expediente.titulo, expPie:site.expediente.pie,
-    pieEstado:'Prototipo no oficial ('+site.version+').', creditos:credits};
+    pieEstado:'Prototipo no oficial ('+site.version+').', creditos:credits,
+    presenta:site.presenta ? site.presenta+' presenta' : '', presentaCorto:site.presenta ? site.presenta+' presenta' : '', autor:site.autor ? 'por '+site.autor : '',
+    copy:'© '+site.derechos.anio+' '+site.derechos.titular+'. Todos los derechos reservados.',
+    derechos:'© '+site.derechos.anio+' '+site.derechos.titular+'. Todos los derechos reservados. Queda prohibida la reproducción, distribución, comunicación pública o transformación, total o parcial, de esta experiencia, su código, textos, diseño y concepto sin autorización previa y por escrito del titular. Las marcas y fuentes citadas pertenecen a sus respectivos titulares.'};
   document.querySelectorAll('[data-s]').forEach(el => {
     const k = el.dataset.s;
     if (k === 'titulo') { el.textContent = t[0]+' '; const em = document.createElement('em'); em.textContent = t[1]; el.append(em); }
     else el.textContent = text[k] ?? '';
   });
   document.title = site.tituloPestana;
+  for (const [name, content] of [['author', site.autor], ['copyright', '© '+site.derechos.anio+' '+site.derechos.titular]]) { const m = document.createElement('meta'); m.name = name; m.content = content; document.head.append(m); }
   const notes = $('bp-notes'); const head = document.createElement('b'); head.textContent = 'PLANO CONCEPTUAL · VISTA CENITAL'; notes.append(head);
   for (const l of site.plano.lineas) { const sp = document.createElement('span'); sp.textContent = l; notes.append(sp); }
   const av = document.createElement('em'); av.textContent = site.plano.aviso; notes.append(av);

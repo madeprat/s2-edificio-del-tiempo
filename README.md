@@ -1,12 +1,16 @@
 # El edificio del tiempo · La Centrifugadora
 
-> **Estado: PROTOTIPO NO OFICIAL (v0.4).** Demostración conceptual en desarrollo. No es una publicación oficial de S2 Grupo. La página se marca como prototipo en la portada, la cabecera, el visor, los paneles XR y el pie, y lleva `noindex` para que no aparezca en buscadores.
+> **Estado: PROTOTIPO NO OFICIAL (v0.5).** Demostración conceptual en desarrollo. No es una publicación oficial de S2 Grupo. La página se marca como prototipo en la portada, la cabecera, el visor, los paneles XR y el pie, y lleva `noindex` para que no aparezca en buscadores.
 
 Prototipo web independiente para Meta Quest y navegador convencional, inspirado en la arquitectura del simulacro de continuidad MR (WebXR + Three.js + hosting estático). No requiere APK, cuenta, backend, ni permisos para acceder a planos internos. La maqueta es conceptual: no reproduce la geometría ni la distribución real.
 
-## Créditos
+## Créditos y derechos
+
+*Experiencias Patrimoniales Inmersivas* presenta *El edificio del tiempo*, por Juan Antonio Pratdesaba.
 
 Idea e investigación histórica: Juan Antonio Pratdesaba Castro.
+
+© 2026 Juan Antonio Pratdesaba Castro. Todos los derechos reservados. Ver [LICENSE](LICENSE).
 
 ## Plantilla
 
@@ -39,6 +43,12 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - Obtener autorización corporativa antes de publicar el nombre/marca y contenidos institucionales. No se incluyen logotipos gráficos oficiales ni información interna.
 
 ## Registro de cambios
+
+### v0.5 · 2026-12-08
+- Portada «Experiencias Patrimoniales Inmersivas presenta · El edificio del tiempo · por Juan Antonio Pratdesaba».
+- Aviso de derechos reservados y prohibición de reproducción en portada y pie; metadatos de autor y copyright.
+- Archivo `LICENSE` (todos los derechos reservados, con aviso de elementos y marcas de terceros).
+- `config.js`: campos `presenta`, `autor` y `derechos`.
 
 ### v0.4 · 2026-12-08
 - Crédito «Idea e investigación histórica: Juan Antonio Pratdesaba Castro» en la portada, el pie y el README.
