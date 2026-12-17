@@ -50,7 +50,7 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - historia.js: ocho hitos, narración, cautelas y fuentes.
 - config.js: identidad, créditos y maqueta del edificio.
 - ficha.js: expediente de datos públicos.
-- assets/voz/: narración por hito (`1905.mp3` … `futuro.mp3`) y `tiempos.json` con el inicio de cada frase para los subtítulos. Voz sintética provisional; se regenera con `herramientas/generar_voz.py`.
+- assets/voz/: narración por hito (`1905.mp3` … `futuro.mp3`) y `tiempos.json` con el inicio de cada frase para los subtítulos. Voz sintética provisional (Piper); se regenera con `herramientas/generar_voz.py`, o con mejor calidad con `herramientas/generar_voz_chatterbox.py` (Chatterbox Multilingual V3, admite voz de referencia).
 - assets/img/: recreaciones de época optimizadas para web (una por hito). Los originales están en assets/image/.
 - app.js: motor común: maqueta low-poly, ambientación por época (luz, cámara, partículas, sonido generado con WebAudio), subtítulos, maqueta generada con geometrías, escena WebXR, controles, narración y visita guiada.
 
@@ -65,6 +65,9 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - Una versión personalizada para una empresa (marca, contenidos institucionales) debe acordarse con ella. La versión actual no incluye logotipos ni información interna.
 
 ## Registro de cambios
+
+### v1.2.1 · 2026-12-17
+- Script `herramientas/generar_voz_chatterbox.py` para generar la narración con Chatterbox Multilingual V3 (opcionalmente con una voz de referencia, con consentimiento de la persona) y actualizar `tiempos.json`.
 
 ### v1.2 · 2026-12-17
 - Gafas: la narración no sonaba porque Meta Quest Browser no tiene síntesis de voz. Ahora la experiencia reproduce audios de narración por hito cuando el navegador no tiene voz propia, con subtítulos sincronizados por frase en la página y en una franja dentro de la ventana de la maqueta en las gafas. La visita guiada avanza al terminar cada audio.

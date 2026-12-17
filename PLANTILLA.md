@@ -33,7 +33,8 @@ El número de hitos es libre: la línea temporal, el deslizador y los paneles de
 ## Narración grabada (`assets/voz/`)
 - Un archivo por hito con el año en minúsculas: `1905.mp3`, …, `futuro.mp3`.
 - `tiempos.json` indica, por hito, el segundo en que empieza cada frase del campo `voice` (para los subtítulos). Con `"1905": true` los subtítulos se reparten en proporción a la longitud de cada frase.
-- Voz sintética: `python3 herramientas/generar_voz.py RUTA/modelo.onnx`.
+- Voz sintética básica: `python3 herramientas/generar_voz.py RUTA/modelo.onnx`.
+- Voz sintética de calidad: `pip install chatterbox-tts` y `python3 herramientas/generar_voz_chatterbox.py` (añadir `--ref voz.wav` para usar el timbre de una persona que haya dado su consentimiento; `--solo 1905` para probar un hito). Requiere ffmpeg; mejor con tarjeta gráfica.
 - Grabación propia (recomendado): grabar cada relato tal cual está escrito, guardarlo con el mismo nombre, poner `true` en su entrada de `tiempos.json` y `narracion: 'archivos'` en `config.js`.
 
 ## 4. `ficha.js`: expediente de datos públicos
