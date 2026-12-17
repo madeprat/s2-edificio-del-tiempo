@@ -1,8 +1,8 @@
 # La Centrifugadora · Experiencia patrimonial inmersiva
 
-> **Versión v0.9.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
+> **Versión v1.0.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
 
-Experiencia web independiente para Meta Quest y navegador convencional (WebXR + Three.js + hosting estático). No requiere APK, cuenta ni backend. La maqueta representa la volumetría exterior simplificada del edificio (bloque rectangular de dos plantas, ritmo de pilastras, acceso central y lucernario); no representa la distribución interior.
+Experiencia web independiente para Meta Quest y navegador convencional (WebXR + Three.js + hosting estático). No requiere APK, cuenta ni backend. La maqueta representa la volumetría exterior simplificada del edificio (cuatro naves paralelas a dos aguas con teja y lucernarios, fachada de ladrillo con pilastras y arcos rebajados, porche de entrada, patio y jardín); no representa la distribución interior.
 
 ## Créditos y derechos
 
@@ -52,11 +52,18 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 ## Validación pendiente
 - Probar físicamente en Quest 3 con navegador actualizado: permisos XR, passthrough, puntero y arrastre, voz, legibilidad y rendimiento.
 - Ajustar en las gafas la distancia, altura y tamaño de las dos ventanas, y la legibilidad de los botones de la ficha.
-- Contrastar la volumetría con fotografías de fachada: altura real, forma de los huecos, cornisa, posible cubierta original y desviación de la fachada lateral (no modelada).
+- Afinar con fotografías de fachada: altura exacta, número y forma de los huecos por fachada, posición de cada lucernario, anexos laterales y desviación de la fachada lateral (no modelados).
 - Revisar el relato con documentación primaria: discrepancia 1905/1910, promotor inicial, usos históricos. No se presentan daños de la riada ni actividad de guerra como hechos del inmueble.
 - Una versión personalizada para una empresa (marca, contenidos institucionales) debe acordarse con ella. La versión actual no incluye logotipos ni información interna.
 
 ## Registro de cambios
+
+### v1.0 · 2026-12-17
+- Maqueta corregida según vistas aéreas y de calle públicas: cuatro naves paralelas a dos aguas con cubierta de teja, once lucernarios acristalados (uno largo central), fachada de ladrillo ocre con pilastras y ventanas de arco rebajado, porche de entrada a dos aguas, patio y jardín delantero.
+- La cubierta deja de volverse vegetal: las vistas aéreas muestran teja con lucernarios. El jardín y sus árboles aparecen a partir de la rehabilitación (2019).
+- Expediente y relato de 2019 corregidos: las cubiertas verdes figuraban en el anuncio del proyecto, no en el estado actual.
+- Nuevo tipo de maqueta `industrial` en `config.js` (naves paralelas, lucernarios, porche, patio); se mantienen `bloque` y `naves`.
+- Maqueta algo mayor dentro de su ventana en las gafas; ilustración de respaldo actualizada.
 
 ### v0.9 · 2026-12-17
 - Maqueta rehecha según la volumetría exterior real: bloque rectangular de dos plantas (proporción ≈ 60 × 45 m), 9 vanos de pilastras en las fachadas largas y 3 en las cortas, zócalo, imposta, cornisa y pretil.

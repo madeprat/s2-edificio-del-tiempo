@@ -1,7 +1,7 @@
 // Configuración del edificio. Para crear otra experiencia, edita este archivo,
 // historia.js (hitos) y ficha.js (datos públicos). El motor (app.js) no se toca.
 export const site = {
-  version: 'v0.9',
+  version: 'v1.0',
   // Frase única de independencia (aparece una vez en la portada y en el pie).
   aviso: 'Proyecto independiente basado en fuentes públicas',
   avisoLargo: 'Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La maqueta y la ambientación de cada época son recreaciones libres.',
@@ -29,14 +29,17 @@ export const site = {
   },
 
   plano: {
-    lineas: ['Bloque rectangular de dos plantas · fachada de ladrillo caravista', '≈ 6.500 m² (proyecto de rehabilitación) · jardín 800 m²'],
+    lineas: ['Cuatro naves paralelas a dos aguas · teja y lucernarios', 'Fachada de ladrillo con pilastras y arcos rebajados', '≈ 6.500 m² (proyecto de rehabilitación) · jardín 800 m²'],
     aviso: 'Volumetría exterior simplificada · sin distribución interior'
   },
 
   // Maqueta: volumetría exterior simplificada, sin distribución interior (unidades de escena, 1 ≈ 11 m).
+  // tipo 'industrial': naves paralelas a dos aguas con teja y lucernarios, fachada con pilastras y arcos rebajados,
+  //   porche de entrada, patio y jardín. Lucernarios: [nave (0 = fondo), posición 0-1 a lo largo, longitud 0-1].
   // tipo 'bloque': planta rectangular con plantas, pilastras, acceso central y lucernario.
   // tipo 'naves': naves a dos aguas una junto a otra ({naves, ancho, fondo, alto, ventanasFrente, ventanasLado, puertas}).
-  maqueta: {tipo: 'bloque', largo: 5.4, fondo: 4.0, plantas: 2, alturaPlanta: .42,
-            vanosLargo: 9, vanosFondo: 3, ventanasPorVanoLargo: 2, ventanasPorVanoFondo: 3, acceso: true,
-            lucernario: {largo: .33, fondo: .29, desplazamiento: -.04}}
+  maqueta: {tipo: 'industrial', largo: 5.4, fondo: 4.0, alturaAlero: .7, naves: 4, cumbrera: .3,
+            vanosLargo: 10, ventana: [.22, .4], porche: {x: -.08}, patio: 1.8,
+            lucernarios: [[3, .12, .06], [3, .42, .07], [3, .8, .07], [2, .17, .06], [2, .47, .07], [2, .82, .07],
+                          [1, .15, .06], [1, .45, .2], [0, .25, .07], [0, .55, .06], [0, .83, .07]]}
 };

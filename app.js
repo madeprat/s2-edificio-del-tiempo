@@ -11,14 +11,14 @@ const speakable = 'speechSynthesis' in window;
 // Ambientaciones disponibles (recreación visual y sonora libre, no dato histórico).
 // Cada hito de historia.js elige una con su campo «mood». cam/look: plano de cámara · pad: [nota base Hz, filtro Hz].
 export const PRESETS = {
-  origen: {sepia:.6, sat:.8,  bright:1.02, sky:0xffd9a8, ground:0x2b2a33, sun:0xffd2a0, sunI:2.3, fill:0x8a7a6a, fillI:.8,  win:0xffb35c, winI:.55, flicker:.05, net:0,   netColor:0xd9a36b, pulse:0,   rain:0, dust:0xe8c99a, cam:[5,3.8,7.2],    look:[0,.35,0], pad:[110,620],hum:0,brick:0xb06e49},
-  red: {sepia:.45,sat:.85, bright:1.03, sky:0xffe2b5, ground:0x2b2a33, sun:0xffdcb0, sunI:2.3, fill:0x8a8aa0, fillI:1,   win:0xffc46b, winI:.95, flicker:.02, net:.7,  netColor:0xe8a060, pulse:.35, rain:0, dust:0xf0d2a6, cam:[6.6,2.3,4.2],  look:[0,.5,0],  pad:[123.47,700],hum:0,brick:0xb06e49},
-  sistema: {sepia:.32,sat:.9,  bright:1.03, sky:0xfff0c8, ground:0x2a2f3a, sun:0xfff0cf, sunI:2.4, fill:0x7f9ac0, fillI:1.2, win:0xffd27a, winI:1.05,flicker:.01, net:1,   netColor:0xe8be80, pulse:.6,  rain:0, dust:0xf2dcb0, cam:[-5.6,3.1,6],   look:[0,.4,0],  pad:[130.81,820],hum:0,brick:0xb06e49},
-  conflicto: {sepia:.5, sat:.35, bright:.85,  sky:0x9a8f86, ground:0x1a1c22, sun:0xb0a090, sunI:1.1, fill:0x405070, fillI:.7,  win:0xff9a40, winI:.35, flicker:.35, net:.35, netColor:0x8a7a6a, pulse:.08, rain:0, dust:0x9a8a7a, cam:[3.2,1.3,5.2],  look:[0,.6,0],  pad:[98,380],hum:0,brick:0x8f5a3e},
-  inundacion: {sepia:.1, sat:.45, bright:.9,   sky:0x7f98b0, ground:0x15202c, sun:0x9fb6cc, sunI:1.3, fill:0x5f86b8, fillI:1.4, win:0xcfe0ff, winI:.25, flicker:.08, net:.4,  netColor:0x77b8c5, pulse:.1,  rain:1, dust:0xa9c4d8, cam:[.5,5.4,6.4],   look:[0,.2,0],  pad:[103.83,450],hum:0,brick:0xb06e49},
-  renacimiento: {sepia:0,  sat:1,   bright:1.05, sky:0xffefdc, ground:0x263957, sun:0xfff2e0, sunI:2.6, fill:0x7bafff, fillI:1.4, win:0xfff1d6, winI:.6,  flicker:0,   net:.55, netColor:0xd5b68b, pulse:.3,  rain:0, dust:0xffe8c8, cam:[-6,2.6,5.2],   look:[0,.4,0],  pad:[146.83,1100],hum:0,brick:0xb06e49,verde:1},
-  digital: {sepia:0,  sat:1.15,bright:1,    sky:0x9fb4ff, ground:0x0d1830, sun:0xc0d0ff, sunI:1.2, fill:0x5f8cff, fillI:2,   win:0x9ff0ff, winI:1.6, flicker:0,   net:1,   netColor:0xdbf266, pulse:1.2, rain:0, dust:0xdbf266, cam:[4.6,2,6.2],    look:[0,.5,0],  pad:[164.81,1500],hum:1,brick:0xa57455,verde:1},
-  futuro: {sepia:0,  sat:1.25,bright:1.05, sky:0xb9c8ff, ground:0x101a3a, sun:0xd0dcff, sunI:1.4, fill:0xa3bfff, fillI:2.2, win:0xc8d8ff, winI:1.9, flicker:0,   net:1,   netColor:0xa3bfff, pulse:1.8, rain:0, dust:0xa3bfff, cam:[0,6.8,7.6],    look:[0,.3,0],  pad:[174.61,1900],hum:1,brick:0xa57455,verde:1}
+  origen: {sepia:.6, sat:.8,  bright:1.02, sky:0xffd9a8, ground:0x2b2a33, sun:0xffd2a0, sunI:2.3, fill:0x8a7a6a, fillI:.8,  win:0xffb35c, winI:.55, flicker:.05, net:0,   netColor:0xd9a36b, pulse:0,   rain:0, dust:0xe8c99a, cam:[5,3.8,7.2],    look:[0,.35,0], pad:[110,620],hum:0,brick:0xc19a6b},
+  red: {sepia:.45,sat:.85, bright:1.03, sky:0xffe2b5, ground:0x2b2a33, sun:0xffdcb0, sunI:2.3, fill:0x8a8aa0, fillI:1,   win:0xffc46b, winI:.95, flicker:.02, net:.7,  netColor:0xe8a060, pulse:.35, rain:0, dust:0xf0d2a6, cam:[6.6,2.3,4.2],  look:[0,.5,0],  pad:[123.47,700],hum:0,brick:0xc19a6b},
+  sistema: {sepia:.32,sat:.9,  bright:1.03, sky:0xfff0c8, ground:0x2a2f3a, sun:0xfff0cf, sunI:2.4, fill:0x7f9ac0, fillI:1.2, win:0xffd27a, winI:1.05,flicker:.01, net:1,   netColor:0xe8be80, pulse:.6,  rain:0, dust:0xf2dcb0, cam:[-5.6,3.1,6],   look:[0,.4,0],  pad:[130.81,820],hum:0,brick:0xc19a6b},
+  conflicto: {sepia:.5, sat:.35, bright:.85,  sky:0x9a8f86, ground:0x1a1c22, sun:0xb0a090, sunI:1.1, fill:0x405070, fillI:.7,  win:0xff9a40, winI:.35, flicker:.35, net:.35, netColor:0x8a7a6a, pulse:.08, rain:0, dust:0x9a8a7a, cam:[3.2,1.3,5.2],  look:[0,.6,0],  pad:[98,380],hum:0,brick:0x9c7b58},
+  inundacion: {sepia:.1, sat:.45, bright:.9,   sky:0x7f98b0, ground:0x15202c, sun:0x9fb6cc, sunI:1.3, fill:0x5f86b8, fillI:1.4, win:0xcfe0ff, winI:.25, flicker:.08, net:.4,  netColor:0x77b8c5, pulse:.1,  rain:1, dust:0xa9c4d8, cam:[.5,5.4,6.4],   look:[0,.2,0],  pad:[103.83,450],hum:0,brick:0xc19a6b},
+  renacimiento: {sepia:0,  sat:1,   bright:1.05, sky:0xffefdc, ground:0x263957, sun:0xfff2e0, sunI:2.6, fill:0x7bafff, fillI:1.4, win:0xfff1d6, winI:.6,  flicker:0,   net:.55, netColor:0xd5b68b, pulse:.3,  rain:0, dust:0xffe8c8, cam:[-6,2.6,5.2],   look:[0,.4,0],  pad:[146.83,1100],hum:0,brick:0xc19a6b,verde:1},
+  digital: {sepia:0,  sat:1.15,bright:1,    sky:0x9fb4ff, ground:0x0d1830, sun:0xc0d0ff, sunI:1.2, fill:0x5f8cff, fillI:2,   win:0x9ff0ff, winI:1.6, flicker:0,   net:1,   netColor:0xdbf266, pulse:1.2, rain:0, dust:0xdbf266, cam:[4.6,2,6.2],    look:[0,.5,0],  pad:[164.81,1500],hum:1,brick:0xb8956c,verde:1},
+  futuro: {sepia:0,  sat:1.25,bright:1.05, sky:0xb9c8ff, ground:0x101a3a, sun:0xd0dcff, sunI:1.4, fill:0xa3bfff, fillI:2.2, win:0xc8d8ff, winI:1.9, flicker:0,   net:1,   netColor:0xa3bfff, pulse:1.8, rain:0, dust:0xa3bfff, cam:[0,6.8,7.6],    look:[0,.3,0],  pad:[174.61,1900],hum:1,brick:0xb8956c,verde:1}
 };
 const PRESET_ORDER = Object.keys(PRESETS);
 const moodOf = i => PRESETS[chapters[i]?.mood] || PRESETS[PRESET_ORDER[Math.round(i/Math.max(1, chapters.length-1)*(PRESET_ORDER.length-1))]];
@@ -225,7 +225,7 @@ function init3D(T){
   gx.fillStyle = grad; gx.fillRect(0, 0, 64, 64); const glowTex = new T.CanvasTexture(gc);
 
   const world = new T.Group(); scene.add(world); const building = new T.Group(); world.add(building); let angle = .45;
-  const brick = new T.MeshStandardMaterial({color:0xb06e49, roughness:.85});
+  const brick = new T.MeshStandardMaterial({color:0xc19a6b, roughness:.85});
   const trim = new T.MeshStandardMaterial({color:0xd9b48a, roughness:.78});
   const roof = new T.MeshStandardMaterial({color:0x735b55, roughness:.9});
   const glass = new T.MeshStandardMaterial({color:0x162b42, metalness:.2, roughness:.4, emissive:0xffb35c, emissiveIntensity:.5});
@@ -282,15 +282,70 @@ function init3D(T){
       box(bw*.78, h*.86, .06, 0, h*.45, z+.03, glass); box(bw*.95, .04, .32, 0, fh*.95, z+.16, trim); box(bw*1.1, .03, .5, 0, .015, z+.25, paving, building, false); }
     return {W, D};
   }
+  // Industrial: naves paralelas a dos aguas con teja y lucernarios, fachada de ladrillo con arcos rebajados
+  const tiles = new T.MeshStandardMaterial({color:0xa85a43, roughness:.9}), garden = new T.MeshStandardMaterial({color:0x7a6a55, roughness:1});
+  const treeMat = new T.MeshStandardMaterial({color:0x5e8a45, roughness:.9}), trunkMat = new T.MeshStandardMaterial({color:0x6b4f3a});
+  const trees = new T.Group();
+  function gableGeo(span, rise, len){
+    const sh = new T.Shape(); sh.moveTo(-span/2, 0); sh.lineTo(0, rise); sh.lineTo(span/2, 0); sh.closePath();
+    const g = new T.ExtrudeGeometry(sh, {depth:len, bevelEnabled:false}); g.translate(0, 0, -len/2); return g;
+  }
+  function archGeo(w, h, ar, depth){
+    const sh = new T.Shape(); sh.moveTo(-w/2, 0); sh.lineTo(w/2, 0); sh.lineTo(w/2, h-ar); sh.quadraticCurveTo(0, h+ar, -w/2, h-ar); sh.closePath();
+    const g = new T.ExtrudeGeometry(sh, {depth, bevelEnabled:false}); g.translate(0, 0, -depth/2); return g;
+  }
+  function industrial(B){
+    const W = B.largo, D = B.fondo, he = B.alturaAlero, N = B.naves, nd = D/N, rise = B.cumbrera; buildingH = he+rise;
+    box(W, he, D, 0, he/2, 0, brick);
+    box(W+.04, .08, D+.04, 0, .04, 0, trim, building, false);
+    box(W+.06, .05, D+.06, 0, he-.02, 0, trim);
+    // Cubiertas de teja: una a dos aguas por nave, cumbreras paralelas a la fachada larga
+    for (let n = 0; n < N; n++) {
+      const zc = -D/2+nd*(n+.5), roofG = gableGeo(nd+.04, rise, W+.12); roofG.rotateY(Math.PI/2); mesh(roofG, tiles, 0, he, zc);
+      for (const sx of [1, -1]) { const g = gableGeo(nd-.02, rise-.02, .06); g.rotateY(Math.PI/2); mesh(g, brick, sx*(W/2-.02), he, zc); }
+    }
+    // Lucernarios acristalados a dos aguas sobre las vertientes: [nave, posición 0-1 a lo largo, longitud 0-1]
+    for (const [n, fx, len] of B.lucernarios) {
+      const zc = -D/2+nd*(n+.5)+nd*.2, g = gableGeo(nd*.34, .1, W*len); g.rotateY(Math.PI/2);
+      mesh(g, glass, -W/2+W*fx, he+rise*.42, zc); box(W*len+.03, .035, nd*.36, -W/2+W*fx, he+rise*.42, zc, trim, building, false);
+    }
+    // Fachadas: pilastras y ventanas de arco rebajado
+    const win = archGeo(B.ventana[0], B.ventana[1], .05, .05), frame = archGeo(B.ventana[0]+.06, B.ventana[1]+.05, .06, .03);
+    const winY = he*.22, skip = B.porche ? Math.round((B.porche.x+.5)*B.vanosLargo-.5) : -1;
+    for (const sz of [1, -1]) for (let i = 0; i <= B.vanosLargo; i++) {
+      const x = -W/2+i*W/B.vanosLargo; box(.08, he, .06, x, he/2, sz*(D/2+.02), trim, building, false);
+      if (i < B.vanosLargo && !(sz === 1 && i === skip)) { const xc = x+W/B.vanosLargo/2; mesh(frame, trim, xc, winY, sz*(D/2+.012), building, false); mesh(win, glass, xc, winY, sz*(D/2+.02), building, false); }
+    }
+    for (const sx of [1, -1]) for (let n = 0; n <= N; n++) {
+      const z = -D/2+n*nd; box(.06, he, .08, sx*(W/2+.02), he/2, z, trim, building, false);
+      if (n < N) { const zc = z+nd/2; const f = mesh(frame, trim, sx*(W/2+.012), winY, zc, building, false); f.rotation.y = Math.PI/2; const g = mesh(win, glass, sx*(W/2+.02), winY, zc, building, false); g.rotation.y = Math.PI/2; }
+    }
+    // Porche de entrada a dos aguas
+    if (B.porche) { const px = W*B.porche.x, pw = .55, ph = he*.62, pd = .3;
+      box(pw, ph, pd, px, ph/2, D/2+pd/2, brick); mesh(gableGeo(pw+.08, .16, pd+.06), tiles, px, ph, D/2+pd/2);
+      box(pw*.5, ph*.75, .03, px, ph*.375, D/2+pd+.01, glass, building, false); }
+    // Patio y jardín delantero (el jardín aparece con la rehabilitación)
+    const pz = D/2, pd = B.patio;
+    box(W, .02, pd*.55, 0, .01, pz+pd*.275, paving, building, false);
+    box(W*.7, .03, pd*.45, -W*.15, .015, pz+pd*.775, garden, building, false);
+    for (const [tx, tz, r] of [[-.35, .78, .22], [-.05, .7, .18], [.15, .85, .2], [-.55, .9, .16]]) {
+      const t = new T.Group(); t.position.set(W*tx, 0, pz+pd*tz); trees.add(t);
+      const tr = new T.Mesh(new T.CylinderGeometry(.03, .04, .3, 6), trunkMat); tr.position.y = .15; t.add(tr);
+      const cr = new T.Mesh(new T.IcosahedronGeometry(r, 0), treeMat); cr.position.y = .3+r*.7; t.add(cr);
+    }
+    building.add(trees);
+    return {W, D, extraD:pd};
+  }
   function navesLegacy(M){
     const gap = .04, totalW = M.naves*M.ancho+(M.naves-1)*gap;
     for (let n = 0; n < M.naves; n++) nave(-totalW/2+M.ancho/2+n*(M.ancho+gap), M.ancho, M.fondo, M.alto);
     if (M.puertas) for (let n = 0; n < M.naves; n++) { const x = -totalW/2+M.ancho/2+n*(M.ancho+gap); box(.75, .95, .1, x+(n%2 ? -.6 : .6), .48, M.fondo/2+.045, glass); }
     return {W:totalW, D:M.fondo};
   }
-  const M = site.maqueta, dims = M.tipo === 'bloque' ? bloque(M) : navesLegacy(M), totalW = dims.W;
-  box(totalW+.46, .12, dims.D+(M.tipo === 'bloque' ? .9 : .45), 0, -.07, M.tipo === 'bloque' ? .22 : 0, new T.MeshStandardMaterial({color:0x26394a}), building);
-  const fit = Math.max(1, (Math.max(totalW, dims.D)+1.4)/5.6);
+  const M = site.maqueta, dims = M.tipo === 'industrial' ? industrial(M) : M.tipo === 'bloque' ? bloque(M) : navesLegacy(M), totalW = dims.W;
+  const extra = dims.extraD ?? (M.tipo === 'bloque' ? .45 : 0);
+  box(totalW+.46, .12, dims.D+.45+extra, 0, -.07, extra/2, new T.MeshStandardMaterial({color:0x26394a}), building);
+  const fit = Math.max(1, (Math.max(totalW, dims.D+extra)+1.4)/5.6);
   const ring = mesh(new T.RingGeometry(3.12, 3.135, 96), accent, 0, -.13, 0, world, false); ring.rotation.x = -Math.PI/2;
   const waveMat = new T.MeshBasicMaterial({color:chapters[0].color, transparent:true, opacity:0, side:T.DoubleSide, depthWrite:false});
   const wave = new T.Mesh(new T.RingGeometry(3.08, 3.17, 96), waveMat); wave.rotation.x = -Math.PI/2; wave.position.y = -.12; world.add(wave);
@@ -401,7 +456,8 @@ function init3D(T){
   function update(){
     const c = chapters[index], m = moodOf(index);
     accent.color.set(c.color); waveMat.color.set(c.color); lines.color.set(c.color);
-    brick.color.set(m.brick ?? 0xb06e49); roofTop.color.set(m.verde ? 0x5f8f46 : 0x6d625c);
+    brick.color.set(m.brick ?? 0xc19a6b); roofTop.color.set(m.verde ? 0x5f8f46 : 0x6d625c);
+    trees.visible = !!m.verde; garden.color.set(m.verde ? 0x5f8f46 : 0x7a6a55); tiles.color.set(m.verde ? 0xb2614a : 0x9e5a45);
     const aspect = $('view').clientWidth/Math.max(1, $('view').clientHeight), k = renderer.xr.isPresenting ? 1 : aspect < 1.1 ? 1.6 : aspect < 1.5 ? 1.35 : 1;
     if (plan) { camTarget.set(0, 8.4, 1.6).multiplyScalar(k*fit); lookTarget.set(0, 0, 0); lines.color.set(0xe6f3ff); lines.opacity = .95; }
     else { camTarget.set(...m.cam).multiplyScalar(k*fit); lookTarget.set(...m.look); lines.opacity = .38; }
@@ -444,7 +500,7 @@ function init3D(T){
     try {
       audio.init(); $('splash').classList.add('hide');
       renderer.xr.setReferenceSpaceType('local'); xrSession = await navigator.xr.requestSession(mode, {optionalFeatures:['local-floor', 'hand-tracking']});
-      await renderer.xr.setSession(xrSession); modelAnchor.add(world); world.scale.setScalar(.13/fit); world.position.set(0, 0, 0); grid.visible = false; needLayout = true;
+      await renderer.xr.setSession(xrSession); modelAnchor.add(world); world.scale.setScalar(.155/fit); world.position.set(0, 0, 0); grid.visible = false; needLayout = true;
       scene.background = mode === 'immersive-vr' ? new T.Color(0x091324) : null; renderer.setClearColor(0x091324, mode === 'immersive-vr' ? 1 : 0);
       xrSession.addEventListener('end', () => { xrSession = null; exhibit.visible = false; scene.add(world); world.scale.setScalar(1); world.position.set(0, 0, 0); grid.visible = true; scene.background = null; renderer.setClearColor(0, 0); controls.forEach(c => { c.userData.drag = false; c.userData.grab = null; }); resize(); stopGuide(); }, {once:true});
     } catch (e) { $('status').textContent = 'No se pudo iniciar la sesión XR: '+e.message; }
@@ -507,7 +563,7 @@ function init3D(T){
   });
   // Vista previa de la composición de las gafas en escritorio (añadir ?vistaRV a la dirección)
   const preview = new URLSearchParams(location.search).has('vistaRV');
-  if (preview) { modelAnchor.add(world); world.scale.setScalar(.13/fit); grid.visible = false; layoutWindows(true); exhibit.visible = true; camera.fov = 70; camera.updateProjectionMatrix(); }
+  if (preview) { modelAnchor.add(world); world.scale.setScalar(.155/fit); grid.visible = false; layoutWindows(true); exhibit.visible = true; camera.fov = 70; camera.updateProjectionMatrix(); }
   sceneApi = {update, burst, blueprint, reset:() => { angle = plan ? 0 : .45; }}; update();
   $('status').textContent = 'Visor 3D activo. Arrastra la maqueta para girarla. En Meta Quest abre esta página por HTTPS y selecciona RV o realidad mixta si está disponible.';
 }

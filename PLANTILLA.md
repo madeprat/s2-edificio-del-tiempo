@@ -13,7 +13,8 @@ Crear un repositorio nuevo a partir de este (convención: `EPI_nombreedificio_ci
 - `creditos`: lista de pares `[rol, persona]` que aparecen en la portada y el pie.
 - `expediente`: título, nota de fuentes y dirección para el enlace de OpenStreetMap (vacío para ocultarlo).
 - `plano`: líneas que se muestran en el «Modo plano» y aviso de que no es la planta real.
-- `maqueta`: volumetría exterior simplificada. Dos tipos:
+- `maqueta`: volumetría exterior simplificada. Tres tipos:
+  - `industrial`: naves paralelas a dos aguas (`naves`, `cumbrera`, `alturaAlero`), teja, `lucernarios` [nave, posición, longitud], pilastras y ventanas de arco rebajado (`vanosLargo`, `ventana`), `porche` de entrada y `patio` con jardín.
   - `bloque`: planta rectangular (`largo`, `fondo`), `plantas` y `alturaPlanta`, vanos de pilastras por fachada (`vanosLargo`, `vanosFondo`), ventanas por vano, `acceso` central y `lucernario` opcional.
   - `naves`: naves a dos aguas una junto a otra (`naves`, `ancho`, `fondo`, `alto`, ventanas y `puertas`).
   Escala orientativa: 1 unidad ≈ 11 m. No representar nunca la distribución interior.
