@@ -1,6 +1,6 @@
 # La Centrifugadora · Experiencia patrimonial inmersiva
 
-> **Versión v1.2.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
+> **Versión v1.3.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
 
 Experiencia web independiente para Meta Quest y navegador convencional (WebXR + Three.js + hosting estático). No requiere APK, cuenta ni backend. La maqueta representa la volumetría exterior simplificada del edificio (cuatro naves paralelas a dos aguas con teja y lucernarios, fachada de ladrillo con pilastras y arcos rebajados, porche de entrada, patio y jardín); no representa la distribución interior.
 
@@ -43,20 +43,20 @@ En escritorio se puede arrastrar la maqueta y el control temporal.
 
 ## Ejecución local
 
-Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest se necesita HTTPS con certificado confiable. Three.js 0.160.1 se descarga de jsDelivr; el prototipo necesita red para esa dependencia. Sin WebGL/CDN, la cronología y voz siguen disponibles y aparece una ilustración vectorial. La narración usa la síntesis de voz del navegador (es-ES) cuando existe; donde no existe (Meta Quest Browser no la incluye) suenan los audios de `assets/voz/`, con subtítulos sincronizados en la página y dentro de las gafas.
+Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest se necesita HTTPS con certificado confiable. Three.js 0.160.1 se descarga de jsDelivr; el prototipo necesita red para esa dependencia. Sin WebGL/CDN, la cronología y voz siguen disponibles y aparece una ilustración vectorial. La narración suena desde los audios de `assets/voz/` en todos los dispositivos (ajuste `narracion: 'archivos'` en `config.js`), con subtítulos sincronizados en la página y dentro de las gafas. Con `narracion: 'auto'` se usaría la síntesis de voz del navegador donde exista.
 
 ## Archivos
 - index.html y style.css: experiencia de museo digital.
 - historia.js: ocho hitos, narración, cautelas y fuentes.
 - config.js: identidad, créditos y maqueta del edificio.
 - ficha.js: expediente de datos públicos.
-- assets/voz/: narración por hito (`1905.mp3` … `futuro.mp3`) y `tiempos.json` con el inicio de cada frase para los subtítulos. Voz sintética provisional (Piper); se regenera con `herramientas/generar_voz.py`, o con mejor calidad con `herramientas/generar_voz_chatterbox.py` (Chatterbox Multilingual V3, admite voz de referencia).
+- assets/voz/: narración por hito (`1905.mp3` … `futuro.mp3`) y `tiempos.json` con el inicio de cada frase para los subtítulos. Voz sintética generada con Chatterbox Multilingual V3 (`herramientas/generar_voz_chatterbox.py`, admite voz de referencia); `herramientas/generar_voz.py` (Piper) queda como alternativa básica.
 - assets/img/: recreaciones de época optimizadas para web (una por hito). Los originales están en assets/image/.
 - app.js: motor común: maqueta low-poly, ambientación por época (luz, cámara, partículas, sonido generado con WebAudio), subtítulos, maqueta generada con geometrías, escena WebXR, controles, narración y visita guiada.
 
 ## Validación pendiente
 - Probar en Quest 3 el nuevo sonido de ambiente (sin distorsión) y la narración grabada con subtítulos en las gafas.
-- Sustituir la voz sintética provisional por una grabación propia (ver PLANTILLA.md).
+- Valorar una voz grabada o con el timbre de Juan Antonio (con su consentimiento) en lugar de la voz por defecto de Chatterbox (ver PLANTILLA.md).
 - Confirmar el origen y los derechos de `assets/image/fachada1.jpg` y `assets/image/imagen_edificio_erhabilitado.jpg` antes de mostrarlas en la experiencia (hoy solo se usan como referencia del modelado).
 - Probar físicamente en Quest 3 con navegador actualizado: permisos XR, passthrough, puntero y arrastre, voz, legibilidad y rendimiento.
 - Ajustar en las gafas la distancia, altura y tamaño de las dos ventanas, y la legibilidad de los botones de la ficha.
@@ -65,6 +65,12 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - Una versión personalizada para una empresa (marca, contenidos institucionales) debe acordarse con ella. La versión actual no incluye logotipos ni información interna.
 
 ## Registro de cambios
+
+### v1.3 · 2026-12-17
+- Narración regenerada con Chatterbox Multilingual V3 (Resemble AI, MIT) para los ocho hitos, con marca de agua de audio generado por IA. Verificada por transcripción automática frase a frase (coincidencia del 92-98 % con el texto; las diferencias son de grafía: «S2» leído como «ese dos», números).
+- La narración usa estos audios en todos los dispositivos para que suene igual en navegador y gafas.
+- Ajustes de pronunciación en el script: «S2 Grupo», «Jeff», «ciberseguridad», «ciberinteligencia».
+- Créditos y LICENSE actualizados.
 
 ### v1.2.1 · 2026-12-17
 - Script `herramientas/generar_voz_chatterbox.py` para generar la narración con Chatterbox Multilingual V3 (opcionalmente con una voz de referencia, con consentimiento de la persona) y actualizar `tiempos.json`.

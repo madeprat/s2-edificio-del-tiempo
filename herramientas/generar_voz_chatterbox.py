@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAUSA = 0.45  # segundos de silencio entre frases
 
 # Ajustes de pronunciación (solo afectan al audio, no a los subtítulos)
-PRONUNCIA = [('S2 Grupo', 'Ese Dos Grupo'), ('Jeff', 'Yef')]
+PRONUNCIA = [('S2 Grupo', 'Ese Dos Grupo'), ('Jeff', 'Yef'), ('ciberseguridad', 'ciber seguridad'), ('ciberinteligencia', 'ciber inteligencia')]
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--ref', help='audio de referencia (10-20 s, voz clara) para clonar el timbre')
