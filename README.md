@@ -1,6 +1,6 @@
 # La Centrifugadora · Experiencia patrimonial inmersiva
 
-> **Versión v1.0.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
+> **Versión v1.1.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
 
 Experiencia web independiente para Meta Quest y navegador convencional (WebXR + Three.js + hosting estático). No requiere APK, cuenta ni backend. La maqueta representa la volumetría exterior simplificada del edificio (cuatro naves paralelas a dos aguas con teja y lucernarios, fachada de ladrillo con pilastras y arcos rebajados, porche de entrada, patio y jardín); no representa la distribución interior.
 
@@ -26,9 +26,10 @@ El proyecto funciona como plantilla para otros edificios: el contenido vive en `
 
 En Meta Quest Browser, abrir la URL y elegir «Realidad mixta» (immersive-ar) o «Entrar en RV» (immersive-vr). Mirar al frente al entrar: la escena se compone alrededor de la persona.
 
-- **Dos ventanas flotantes independientes**, orientadas hacia quien mira:
-  - a la izquierda, la **maqueta girando** dentro de su propia ventana de cristal, con su título;
-  - a la derecha, la **ficha del tiempo**: hito, año, relato, cautela, línea temporal y botones.
+- **Tres ventanas flotantes independientes**, orientadas hacia quien mira:
+  - en el centro, la **maqueta girando** dentro de su propia ventana de cristal, con su título;
+  - a la derecha, la **ficha del tiempo**: hito, año, relato, cautela, línea temporal y botones;
+  - a la izquierda, la **vitrina** con la recreación de época del hito y su aviso (solo en los hitos que la tienen).
 - **Mover una ventana**: apuntar a la barra que hay debajo de ella y mantener el gatillo, o apuntar a cualquier parte de la ventana y mantener el botón lateral (grip). La ventana sigue al mando y se gira sola hacia la persona.
 - **Línea temporal**: mantener el gatillo y arrastrar.
 - **Botones**: Anterior, Siguiente, Relato, Recolocar (vuelve a colocar las ventanas frente a la mirada actual) y Salir.
@@ -47,9 +48,11 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - historia.js: ocho hitos, narración, cautelas y fuentes.
 - config.js: identidad, créditos y maqueta del edificio.
 - ficha.js: expediente de datos públicos.
+- assets/img/: recreaciones de época optimizadas para web (una por hito). Los originales están en assets/image/.
 - app.js: motor común: maqueta low-poly, ambientación por época (luz, cámara, partículas, sonido generado con WebAudio), subtítulos, maqueta generada con geometrías, escena WebXR, controles, narración y visita guiada.
 
 ## Validación pendiente
+- Confirmar el origen y los derechos de `assets/image/fachada1.jpg` y `assets/image/imagen_edificio_erhabilitado.jpg` antes de mostrarlas en la experiencia (hoy solo se usan como referencia del modelado).
 - Probar físicamente en Quest 3 con navegador actualizado: permisos XR, passthrough, puntero y arrastre, voz, legibilidad y rendimiento.
 - Ajustar en las gafas la distancia, altura y tamaño de las dos ventanas, y la legibilidad de los botones de la ficha.
 - Afinar con fotografías de fachada: altura exacta, número y forma de los huecos por fachada, posición de cada lucernario, anexos laterales y desviación de la fachada lateral (no modelados).
@@ -57,6 +60,13 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - Una versión personalizada para una empresa (marca, contenidos institucionales) debe acordarse con ella. La versión actual no incluye logotipos ni información interna.
 
 ## Registro de cambios
+
+### v1.1 · 2026-12-17
+- Recreaciones de época generadas con IA para 1905, 1910, 1921, 1936 y 1957, siempre etiquetadas como recreación («no es fotografía histórica ni representa el inmueble»).
+- Escritorio: la recreación aparece de fondo tras la maqueta con un movimiento lento y fundido entre hitos; la etiqueta abre la imagen ampliada con su pie y el aviso.
+- Gafas: tercera ventana flotante (vitrina) con la recreación del hito, movible como las demás.
+- Maqueta: el acceso pasa a ser el pórtico de acero con polipasto real sobre un gran vano acristalado (visible desde la rehabilitación) e imposta superior en la fachada, según la fotografía de la entrada.
+- Imágenes optimizadas para web en `assets/img/` (≈ 300 KB cada una frente a ≈ 3 MB de los originales).
 
 ### v1.0 · 2026-12-17
 - Maqueta corregida según vistas aéreas y de calle públicas: cuatro naves paralelas a dos aguas con cubierta de teja, once lucernarios acristalados (uno largo central), fachada de ladrillo ocre con pilastras y ventanas de arco rebajado, porche de entrada a dos aguas, patio y jardín delantero.

@@ -72,3 +72,20 @@ footer .rights{font-size:10px;color:#7f8ea5;line-height:1.5}
 #splash small{margin-top:30px;font-size:11px;color:#7f8ea5;letter-spacing:.3px}
 footer p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
 .stamp{font-size:11px;letter-spacing:3px}
+/* v1.1 · Recreaciones de época */
+#view{z-index:1}
+.backdrop{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.backdrop img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;opacity:0;transition:opacity 1.6s ease;filter:brightness(.4) saturate(.8)}
+.backdrop img.on{opacity:1;animation:kenburns 26s ease-in-out infinite alternate}
+.backdrop::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,#0a142455 0%,#0a1424e6 78%)}
+@keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.08) translate(-2%,-1.5%)}}
+.stage.bp .backdrop,.stage.bp .bd-label{display:none}
+.bd-label{position:absolute;top:12px;right:14px;z-index:4;font-size:10px;letter-spacing:1px;padding:6px 10px;border-radius:20px;background:#050b15b3;border:1px solid #ffffff30;color:#d6dfec;backdrop-filter:blur(4px)}
+#lightbox{position:fixed;inset:0;z-index:60;background:#030812ee;display:grid;place-items:center;padding:24px}
+#lightbox[hidden]{display:none}
+#lightbox figure{margin:0;max-width:min(1200px,96vw)}
+#lightbox img{width:100%;height:auto;max-height:78vh;object-fit:contain;border-radius:10px;display:block}
+#lightbox figcaption{margin-top:12px;color:#e2eaf5;font-size:14px;display:flex;flex-direction:column;gap:4px}
+#lightbox small{color:#ffd27a;font-size:11px;letter-spacing:.5px}
+#lb-close{position:absolute;top:18px;right:18px;font-size:18px;padding:8px 13px}
+@media(max-width:750px){.bd-label{top:40px;right:12px}}

@@ -132,6 +132,22 @@ function animateYear(from, to){
 }
 function replay(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
+/* ---------- Recreaciones de época (imágenes generadas con IA, siempre etiquetadas) ---------- */
+let bdFront = 'bd-a';
+function setBackdrop(c){
+  const label = $('bd-label');
+  if (!c.imagen) { for (const id of ['bd-a', 'bd-b']) $(id).classList.remove('on'); label.hidden = true; return; }
+  const next = bdFront === 'bd-a' ? 'bd-b' : 'bd-a', img = $(next);
+  img.onload = () => { img.classList.add('on'); $(bdFront).classList.remove('on'); bdFront = next; };
+  img.src = c.imagen; label.hidden = false;
+}
+function openLightbox(){
+  const c = chapters[index]; if (!c.imagen) return;
+  $('lb-img').src = c.imagen; $('lb-img').alt = c.imagenPie; $('lb-cap').textContent = c.year+' · '+c.imagenPie; $('lb-ia').textContent = site.avisoIA;
+  $('lightbox').hidden = false; $('lb-close').focus();
+}
+function closeLightbox(){ $('lightbox').hidden = true; $('bd-label').focus(); }
+
 function setChapter(i, read = false){
   const prev = index; index = Math.max(0, Math.min(chapters.length-1, i)); const c = chapters[index], m = moodOf(index);
   stopVoice();
@@ -143,6 +159,7 @@ function setChapter(i, read = false){
   $('prev').disabled = index === 0; $('next').disabled = index === chapters.length-1;
   [...$('ticks').children].forEach((el, k) => el.classList.toggle('active', k === index));
   $('progress').firstElementChild.style.width = ((index+1)/chapters.length*100)+'%';
+  setBackdrop(c);
   if (prev !== index || read) { replay($('chapter'), 'swap'); replay($('flash'), 'go'); audio.whoosh(index); sceneApi?.burst(); }
   audio.mood(index); sceneApi?.update();
   if (read || guided) narrate();
@@ -183,11 +200,14 @@ $('voice').onclick = () => { audio.init(); if ($('voice').textContent === 'Deten
 $('auto').onclick = () => { audio.init(); if (guided) stopGuide(); else startGuide(); };
 $('spin').onclick = () => { spinning = !spinning; $('spin').textContent = spinning ? 'Pausar giro' : 'Reanudar giro'; };
 $('reset').onclick = () => sceneApi?.reset();
+$('bd-label').onclick = openLightbox; $('lb-close').onclick = closeLightbox;
+$('lightbox').onclick = e => { if (e.target.id === 'lightbox') closeLightbox(); };
 $('sound').onclick = () => { audio.on = !audio.on; $('sound').textContent = 'Sonido: '+(audio.on ? 'sí' : 'no'); $('sound').setAttribute('aria-pressed', audio.on); if (audio.on) audio.init(); audio.level(); };
 function closeSplash(){ $('splash').classList.add('hide'); audio.init(); }
 $('start-guided').onclick = () => { closeSplash(); startGuide(); };
 $('start-free').onclick = () => { closeSplash(); setChapter(index); };
 document.addEventListener('keydown', e => {
+  if (!$('lightbox').hidden) { if (e.key === 'Escape') closeLightbox(); return; }
   if (!$('splash').classList.contains('hide')) return;
   if (e.target.tagName === 'INPUT') return;
   if (e.key === 'ArrowRight') setChapter(index+1); else if (e.key === 'ArrowLeft') setChapter(index-1);
@@ -285,7 +305,7 @@ function init3D(T){
   // Industrial: naves paralelas a dos aguas con teja y lucernarios, fachada de ladrillo con arcos rebajados
   const tiles = new T.MeshStandardMaterial({color:0xa85a43, roughness:.9}), garden = new T.MeshStandardMaterial({color:0x7a6a55, roughness:1});
   const treeMat = new T.MeshStandardMaterial({color:0x5e8a45, roughness:.9}), trunkMat = new T.MeshStandardMaterial({color:0x6b4f3a});
-  const trees = new T.Group();
+  const trees = new T.Group(), rust = new T.MeshStandardMaterial({color:0x7a3b22, roughness:.7, metalness:.3}); let portico = null;
   function gableGeo(span, rise, len){
     const sh = new T.Shape(); sh.moveTo(-span/2, 0); sh.lineTo(0, rise); sh.lineTo(span/2, 0); sh.closePath();
     const g = new T.ExtrudeGeometry(sh, {depth:len, bevelEnabled:false}); g.translate(0, 0, -len/2); return g;
@@ -320,8 +340,18 @@ function init3D(T){
       const z = -D/2+n*nd; box(.06, he, .08, sx*(W/2+.02), he/2, z, trim, building, false);
       if (n < N) { const zc = z+nd/2; const f = mesh(frame, trim, sx*(W/2+.012), winY, zc, building, false); f.rotation.y = Math.PI/2; const g = mesh(win, glass, sx*(W/2+.02), winY, zc, building, false); g.rotation.y = Math.PI/2; }
     }
+    // Imposta superior de la fachada
+    box(W+.03, .03, D+.03, 0, he*.66, 0, trim, building, false);
+    // Acceso: pórtico de acero con polipasto (tras la rehabilitación) sobre un gran vano
+    if (B.porche?.tipo === 'portico') { const px = W*B.porche.x, pw = .5, ph = he*.78;
+      box(pw*.9, ph*.82, .03, px, ph*.41, D/2+.02, glass, building, false); box(pw*.9, .05, .035, px, ph*.85, D/2+.025, rust, building, false);
+      portico = new T.Group(); building.add(portico);
+      for (const sx of [-1, 1]) { box(.05, he+.04, .05, px+sx*pw*.62, (he+.04)/2, D/2+.07, rust, portico); for (let k = 1; k < 7; k++) box(.052, .008, .052, px+sx*pw*.62, k*(he/7), D/2+.07, rust, portico, false); }
+      box(pw*1.36, .06, .08, px, he+.04, D/2+.07, rust, portico); box(pw*1.42, .015, .26, px, he+.085, D/2+.12, tiles, portico, false);
+      box(.008, he*.55, .008, px+pw*.5, he*.7, D/2+.07, rust, portico, false);
+    }
     // Porche de entrada a dos aguas
-    if (B.porche) { const px = W*B.porche.x, pw = .55, ph = he*.62, pd = .3;
+    else if (B.porche) { const px = W*B.porche.x, pw = .55, ph = he*.62, pd = .3;
       box(pw, ph, pd, px, ph/2, D/2+pd/2, brick); mesh(gableGeo(pw+.08, .16, pd+.06), tiles, px, ph, D/2+pd/2);
       box(pw*.5, ph*.75, .03, px, ph*.375, D/2+pd+.01, glass, building, false); }
     // Patio y jardín delantero (el jardín aparece con la rehabilitación)
@@ -442,6 +472,20 @@ function init3D(T){
   button('Relato', 2, () => { audio.init(); if ($('voice').textContent === 'Detener relato') stopGuide(); else narrate(); });
   button('Recolocar', 3, () => { needLayout = true; }); button('Salir', 4, () => xrSession?.end());
 
+  // Ventana 3: vitrina con la recreación de época del hito (si la tiene)
+  const winPhoto = makeWindow(.82, .58), photoCache = {};
+  const photoOf = src => { if (!photoCache[src]) { const im = new Image(); im.onload = () => { const d = photo.userData; d.draw(d.ctx, d.cv); d.tex.needsUpdate = true; }; im.src = src; photoCache[src] = im; } return photoCache[src]; };
+  const photo = panel(winPhoto.userData.inner, .78, .54, 1280, 886, null, (ctx, cv) => {
+    base(ctx, cv); const c = chapters[index]; if (!c.imagen) return; const im = photoOf(c.imagen);
+    if (im.complete && im.naturalWidth) {
+      const bw = 1248, bh = 702, k = Math.max(bw/im.naturalWidth, bh/im.naturalHeight), sw = bw/k, sh = bh/k;
+      ctx.save(); ctx.beginPath(); ctx.roundRect(16, 16, bw, bh, 16); ctx.clip();
+      ctx.drawImage(im, (im.naturalWidth-sw)/2, (im.naturalHeight-sh)/2, sw, sh, 16, 16, bw, bh); ctx.restore();
+    }
+    ctx.fillStyle = '#e2eaf5'; ctx.font = '30px sans-serif'; textWrap(ctx, c.year+' · '+c.imagenPie, 30, 770, 1220, 38);
+    ctx.fillStyle = '#ffd27a'; ctx.font = 'bold 24px sans-serif'; ctx.fillText(site.avisoIA, 30, 860);
+  });
+
   // Coloca las ventanas en arco frente a la persona, mirándola
   const headPos = new T.Vector3(), headDir = new T.Vector3(), fwd = new T.Vector3(), right = new T.Vector3();
   function placeWindow(win, ahead, side, dy){
@@ -451,17 +495,18 @@ function init3D(T){
   function layoutWindows(fixed){
     if (fixed) { headPos.set(0, 0, 0); headDir.set(0, 0, -1); } else { const xrCam = renderer.xr.getCamera(); xrCam.getWorldPosition(headPos); xrCam.getWorldDirection(headDir); }
     fwd.set(headDir.x, 0, headDir.z); if (fwd.lengthSq() < 1e-4) fwd.set(0, 0, -1); fwd.normalize(); right.set(-fwd.z, 0, fwd.x);
-    placeWindow(winModel, 1.35, -.28, -.2); placeWindow(winCard, 1.05, .62, -.14);
+    placeWindow(winModel, 1.4, -.05, -.2); placeWindow(winCard, 1.05, .78, -.14); placeWindow(winPhoto, 1.1, -1.08, -.06);
   }
   function update(){
     const c = chapters[index], m = moodOf(index);
     accent.color.set(c.color); waveMat.color.set(c.color); lines.color.set(c.color);
     brick.color.set(m.brick ?? 0xc19a6b); roofTop.color.set(m.verde ? 0x5f8f46 : 0x6d625c);
-    trees.visible = !!m.verde; garden.color.set(m.verde ? 0x5f8f46 : 0x7a6a55); tiles.color.set(m.verde ? 0xb2614a : 0x9e5a45);
+    trees.visible = !!m.verde; if (portico) portico.visible = !!m.verde; garden.color.set(m.verde ? 0x5f8f46 : 0x7a6a55); tiles.color.set(m.verde ? 0xb2614a : 0x9e5a45);
     const aspect = $('view').clientWidth/Math.max(1, $('view').clientHeight), k = renderer.xr.isPresenting ? 1 : aspect < 1.1 ? 1.6 : aspect < 1.5 ? 1.35 : 1;
     if (plan) { camTarget.set(0, 8.4, 1.6).multiplyScalar(k*fit); lookTarget.set(0, 0, 0); lines.color.set(0xe6f3ff); lines.opacity = .95; }
     else { camTarget.set(...m.cam).multiplyScalar(k*fit); lookTarget.set(...m.look); lines.opacity = .38; }
-    for (const p of [card, slider]) { const d = p.userData; d.draw(d.ctx, d.cv); d.tex.needsUpdate = true; }
+    for (const p of [card, slider, photo]) { const d = p.userData; d.draw(d.ctx, d.cv); d.tex.needsUpdate = true; }
+    winPhoto.visible = !!c.imagen;
   }
   function burst(){ bump = 1; waveT = 0; }
   // Modo plano: maqueta como dibujo técnico en vista cenital
@@ -547,11 +592,11 @@ function init3D(T){
         const h = hit(c, [...clickables, ...grabbables.filter(x => x.userData.grab)]); if (h) hovered.add(h.object);
         if (c.userData.drag && h?.object === slider) { const i = Math.round(T.MathUtils.clamp((h.uv.x-.065)/.87, 0, 1)*(chapters.length-1)); if (i !== index) setChapter(i); }
       }
-      for (const b of [...buttons, slider, winModel.userData.handle, winCard.userData.handle]) b.scale.setScalar(T.MathUtils.lerp(b.scale.x, hovered.has(b) ? 1.06 : 1, .3));
+      for (const b of [...buttons, slider, winModel.userData.handle, winCard.userData.handle, winPhoto.userData.handle]) b.scale.setScalar(T.MathUtils.lerp(b.scale.x, hovered.has(b) ? 1.06 : 1, .3));
       // Flotación suave de cada ventana
-      winModel.userData.inner.position.y = Math.sin(clock*.8)*.004; winCard.userData.inner.position.y = Math.sin(clock*.8+1.7)*.004;
+      winModel.userData.inner.position.y = Math.sin(clock*.8)*.004; winCard.userData.inner.position.y = Math.sin(clock*.8+1.7)*.004; winPhoto.userData.inner.position.y = Math.sin(clock*.8+3.1)*.004;
     } else {
-      if (preview) { camera.position.set(0, 0, 0); camera.lookAt(.12, -.17, -1.2); renderer.render(scene, camera); return; }
+      if (preview) { camera.position.set(0, 0, 0); camera.lookAt(-.1, -.12, -1.2); renderer.render(scene, camera); return; }
       // Plano de cámara por época con ligera deriva
       const kc = reduceMotion ? 1 : 1-Math.exp(-dt*1.1);
       camera.position.lerp(camTarget, kc); lookNow.lerp(lookTarget, kc);
@@ -563,7 +608,7 @@ function init3D(T){
   });
   // Vista previa de la composición de las gafas en escritorio (añadir ?vistaRV a la dirección)
   const preview = new URLSearchParams(location.search).has('vistaRV');
-  if (preview) { modelAnchor.add(world); world.scale.setScalar(.155/fit); grid.visible = false; layoutWindows(true); exhibit.visible = true; camera.fov = 70; camera.updateProjectionMatrix(); }
+  if (preview) { modelAnchor.add(world); world.scale.setScalar(.155/fit); grid.visible = false; layoutWindows(true); exhibit.visible = true; camera.fov = 84; camera.updateProjectionMatrix(); }
   sceneApi = {update, burst, blueprint, reset:() => { angle = plan ? 0 : .45; }}; update();
   $('status').textContent = 'Visor 3D activo. Arrastra la maqueta para girarla. En Meta Quest abre esta página por HTTPS y selecciona RV o realidad mixta si está disponible.';
 }

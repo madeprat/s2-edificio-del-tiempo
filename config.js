@@ -1,10 +1,11 @@
 // Configuración del edificio. Para crear otra experiencia, edita este archivo,
 // historia.js (hitos) y ficha.js (datos públicos). El motor (app.js) no se toca.
 export const site = {
-  version: 'v1.0',
+  version: 'v1.1',
   // Frase única de independencia (aparece una vez en la portada y en el pie).
   aviso: 'Proyecto independiente basado en fuentes públicas',
   avisoLargo: 'Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La maqueta y la ambientación de cada época son recreaciones libres.',
+  avisoIA: 'Recreación generada con IA · no es fotografía histórica ni representa el inmueble',
   tituloPestana: 'La Centrifugadora · Experiencias Patrimoniales Inmersivas',
 
   marca: {sigla: '', nombre: 'EXPERIENCIAS PATRIMONIALES INMERSIVAS', lema: ''},   // sigla vacía = sin logotipo
@@ -39,7 +40,7 @@ export const site = {
   // tipo 'bloque': planta rectangular con plantas, pilastras, acceso central y lucernario.
   // tipo 'naves': naves a dos aguas una junto a otra ({naves, ancho, fondo, alto, ventanasFrente, ventanasLado, puertas}).
   maqueta: {tipo: 'industrial', largo: 5.4, fondo: 4.0, alturaAlero: .7, naves: 4, cumbrera: .3,
-            vanosLargo: 10, ventana: [.22, .4], porche: {x: -.08}, patio: 1.8,
+            vanosLargo: 10, ventana: [.22, .4], porche: {x: -.08, tipo: 'portico'}, patio: 1.8,
             lucernarios: [[3, .12, .06], [3, .42, .07], [3, .8, .07], [2, .17, .06], [2, .47, .07], [2, .82, .07],
                           [1, .15, .06], [1, .45, .2], [0, .25, .07], [0, .55, .06], [0, .83, .07]]}
 };

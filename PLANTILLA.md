@@ -26,6 +26,7 @@ Cada hito lleva:
 - `body`: texto escrito; `voice`: relato hablado, frase a frase (cada frase es un subtítulo).
 - `note`: cautela historiográfica (qué está verificado y qué no).
 - `source`: enlace a la fuente principal.
+- `imagen`, `imagenPie` (opcionales): recreación de época y su pie. Se etiqueta siempre con `avisoIA` de `config.js` si es una imagen generada; una fotografía real requiere fuente y permiso de uso.
 
 El número de hitos es libre: la línea temporal, el deslizador y los paneles de RV se adaptan.
 
