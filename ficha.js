@@ -1,4 +1,4 @@
-// Datos públicos verificados del inmueble (sin planos ni información interna).
+// Datos públicos verificados del inmueble, con su fuente.
 export const ficha = [
   {k:'Ubicación', v:'Barrio de El Grao, València. Acceso por C/ Islas Canarias, 86; S2 Grupo indica C/ Luis Merelo y Mas, 6.', src:[['Valencia Plaza', 'https://valenciaplaza.com/la-tecnologica-de-ciberseguridad-s2-traslada-su-sede-a-la-centrifugadora'], ['S2 Grupo', 'https://s2grupo.es/las-nuevas-instalaciones-de-s2-grupo-en-valencia-se-convierten-en-el-epicentro-de-la-ciberseguridad-en-europa/']]},
   {k:'Origen', v:'Edificio industrial fechado en 1905 y atribuido a Electra Valenciana S.A. (dato de la promotora y la prensa; pendiente de contraste con archivo).', src:[['White Investing', 'https://whiteinvesting.es/la-centrifugadora-nuestro-proyecto-mas-emblematico/'], ['El Periòdic', 'https://www.elperiodic.com/valencia/verde-rehabilitacion-edificio-industrial-6500-calle-islas-canarias-valencia_647969']]},

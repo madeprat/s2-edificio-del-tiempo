@@ -13,7 +13,10 @@ Crear un repositorio nuevo a partir de este (convención: `EPI_nombreedificio_ci
 - `creditos`: lista de pares `[rol, persona]` que aparecen en la portada y el pie.
 - `expediente`: título, nota de fuentes y dirección para el enlace de OpenStreetMap (vacío para ocultarlo).
 - `plano`: líneas que se muestran en el «Modo plano» y aviso de que no es la planta real.
-- `maqueta`: número de naves a dos aguas, ancho, fondo, alto, ventanas por fachada y puertas. Es una maqueta conceptual, no a escala.
+- `maqueta`: volumetría exterior simplificada. Dos tipos:
+  - `bloque`: planta rectangular (`largo`, `fondo`), `plantas` y `alturaPlanta`, vanos de pilastras por fachada (`vanosLargo`, `vanosFondo`), ventanas por vano, `acceso` central y `lucernario` opcional.
+  - `naves`: naves a dos aguas una junto a otra (`naves`, `ancho`, `fondo`, `alto`, ventanas y `puertas`).
+  Escala orientativa: 1 unidad ≈ 11 m. No representar nunca la distribución interior.
 
 ## 3. `historia.js`: hitos
 Cada hito lleva:
@@ -31,5 +34,5 @@ Lista de tarjetas `{k, v, src}`, donde `src` son pares `[nombre de la fuente, UR
 ## Criterios de contenido
 - Solo datos publicados o de archivo, cada uno con su fuente.
 - Separar lo verificado de lo interpretado (campo `note`).
-- No incluir fotografías ni planos sin licencia o autorización escrita.
+- No incluir ni publicar fotografías ni planos sin licencia o autorización escrita; de un plano solo se extrae la volumetría exterior, nunca la distribución interior.
 - No usar nombres, marcas ni información interna del cliente sin su permiso.

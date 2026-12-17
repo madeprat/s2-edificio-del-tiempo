@@ -16,9 +16,9 @@ export const PRESETS = {
   sistema: {sepia:.32,sat:.9,  bright:1.03, sky:0xfff0c8, ground:0x2a2f3a, sun:0xfff0cf, sunI:2.4, fill:0x7f9ac0, fillI:1.2, win:0xffd27a, winI:1.05,flicker:.01, net:1,   netColor:0xe8be80, pulse:.6,  rain:0, dust:0xf2dcb0, cam:[-5.6,3.1,6],   look:[0,.4,0],  pad:[130.81,820],hum:0,brick:0xb06e49},
   conflicto: {sepia:.5, sat:.35, bright:.85,  sky:0x9a8f86, ground:0x1a1c22, sun:0xb0a090, sunI:1.1, fill:0x405070, fillI:.7,  win:0xff9a40, winI:.35, flicker:.35, net:.35, netColor:0x8a7a6a, pulse:.08, rain:0, dust:0x9a8a7a, cam:[3.2,1.3,5.2],  look:[0,.6,0],  pad:[98,380],hum:0,brick:0x8f5a3e},
   inundacion: {sepia:.1, sat:.45, bright:.9,   sky:0x7f98b0, ground:0x15202c, sun:0x9fb6cc, sunI:1.3, fill:0x5f86b8, fillI:1.4, win:0xcfe0ff, winI:.25, flicker:.08, net:.4,  netColor:0x77b8c5, pulse:.1,  rain:1, dust:0xa9c4d8, cam:[.5,5.4,6.4],   look:[0,.2,0],  pad:[103.83,450],hum:0,brick:0xb06e49},
-  renacimiento: {sepia:0,  sat:1,   bright:1.05, sky:0xffefdc, ground:0x263957, sun:0xfff2e0, sunI:2.6, fill:0x7bafff, fillI:1.4, win:0xfff1d6, winI:.6,  flicker:0,   net:.55, netColor:0xd5b68b, pulse:.3,  rain:0, dust:0xffe8c8, cam:[-6,2.6,5.2],   look:[0,.4,0],  pad:[146.83,1100],hum:0,brick:0xb06e49},
-  digital: {sepia:0,  sat:1.15,bright:1,    sky:0x9fb4ff, ground:0x0d1830, sun:0xc0d0ff, sunI:1.2, fill:0x5f8cff, fillI:2,   win:0x9ff0ff, winI:1.6, flicker:0,   net:1,   netColor:0xdbf266, pulse:1.2, rain:0, dust:0xdbf266, cam:[4.6,2,6.2],    look:[0,.5,0],  pad:[164.81,1500],hum:1,brick:0xa57455},
-  futuro: {sepia:0,  sat:1.25,bright:1.05, sky:0xb9c8ff, ground:0x101a3a, sun:0xd0dcff, sunI:1.4, fill:0xa3bfff, fillI:2.2, win:0xc8d8ff, winI:1.9, flicker:0,   net:1,   netColor:0xa3bfff, pulse:1.8, rain:0, dust:0xa3bfff, cam:[0,6.8,7.6],    look:[0,.3,0],  pad:[174.61,1900],hum:1,brick:0xa57455}
+  renacimiento: {sepia:0,  sat:1,   bright:1.05, sky:0xffefdc, ground:0x263957, sun:0xfff2e0, sunI:2.6, fill:0x7bafff, fillI:1.4, win:0xfff1d6, winI:.6,  flicker:0,   net:.55, netColor:0xd5b68b, pulse:.3,  rain:0, dust:0xffe8c8, cam:[-6,2.6,5.2],   look:[0,.4,0],  pad:[146.83,1100],hum:0,brick:0xb06e49,verde:1},
+  digital: {sepia:0,  sat:1.15,bright:1,    sky:0x9fb4ff, ground:0x0d1830, sun:0xc0d0ff, sunI:1.2, fill:0x5f8cff, fillI:2,   win:0x9ff0ff, winI:1.6, flicker:0,   net:1,   netColor:0xdbf266, pulse:1.2, rain:0, dust:0xdbf266, cam:[4.6,2,6.2],    look:[0,.5,0],  pad:[164.81,1500],hum:1,brick:0xa57455,verde:1},
+  futuro: {sepia:0,  sat:1.25,bright:1.05, sky:0xb9c8ff, ground:0x101a3a, sun:0xd0dcff, sunI:1.4, fill:0xa3bfff, fillI:2.2, win:0xc8d8ff, winI:1.9, flicker:0,   net:1,   netColor:0xa3bfff, pulse:1.8, rain:0, dust:0xa3bfff, cam:[0,6.8,7.6],    look:[0,.3,0],  pad:[174.61,1900],hum:1,brick:0xa57455,verde:1}
 };
 const PRESET_ORDER = Object.keys(PRESETS);
 const moodOf = i => PRESETS[chapters[i]?.mood] || PRESETS[PRESET_ORDER[Math.round(i/Math.max(1, chapters.length-1)*(PRESET_ORDER.length-1))]];
@@ -243,11 +243,54 @@ function init3D(T){
     }
     for (const sx of [-1, 1]) for (let k = 0; k < site.maqueta.ventanasLado; k++) { const z = -d/2+.35+k*(d-.7)/Math.max(1, site.maqueta.ventanasLado-1); box(.07, .82, .39, x+sx*(w/2+.02), h*.56, z, trim); box(.08, .70, .29, x+sx*(w/2+.025), h*.56, z, glass); }
   }
-  const M = site.maqueta, gap = .04, totalW = M.naves*M.ancho+(M.naves-1)*gap;
-  for (let n = 0; n < M.naves; n++) nave(-totalW/2+M.ancho/2+n*(M.ancho+gap), M.ancho, M.fondo, M.alto);
-  box(totalW+.46, .12, M.fondo+.45, 0, -.07, 0, new T.MeshStandardMaterial({color:0x26394a}), building);
-  const fit = Math.max(1, (Math.max(totalW, M.fondo)+1.4)/5.6);
-  if (M.puertas) for (let n = 0; n < M.naves; n++) { const x = -totalW/2+M.ancho/2+n*(M.ancho+gap); box(.75, .95, .1, x+(n%2 ? -.6 : .6), .48, M.fondo/2+.045, glass); }
+  // Bloque: volumetría exterior (planta rectangular, plantas, pilastras, acceso central y lucernario)
+  const roofTop = new T.MeshStandardMaterial({color:0x6d625c, roughness:.95}), paving = new T.MeshStandardMaterial({color:0x8a8178, roughness:.95});
+  let buildingH = 1.97;
+  function bloque(B){
+    const W = B.largo, D = B.fondo, fh = B.alturaPlanta, h = B.plantas*fh; buildingH = h+.1;
+    box(W, h, D, 0, h/2, 0, brick);
+    // Zócalo, impostas entre plantas y cornisa
+    box(W+.04, .07, D+.04, 0, .035, 0, trim, building, false);
+    for (let f = 1; f < B.plantas; f++) box(W+.03, .035, D+.03, 0, f*fh, 0, trim, building, false);
+    box(W+.06, .06, D+.06, 0, h+.02, 0, trim);
+    // Pretil y cubierta plana (vegetal tras la rehabilitación)
+    for (const [w, d, x, z] of [[W, .06, 0, D/2-.03], [W, .06, 0, -D/2+.03], [.06, D, W/2-.03, 0], [.06, D, -W/2+.03, 0]]) box(w, .08, d, x, h+.09, z, brick, building, false);
+    box(W-.12, .025, D-.12, 0, h+.06, 0, roofTop, building, false);
+    // Lucernario sobre el atrio central
+    const L = B.lucernario; if (L) { const lw = W*L.largo, ld = D*L.fondo, lz = D*L.desplazamiento; box(lw+.06, .05, ld+.06, 0, h+.1, lz, trim); box(lw, .14, ld, 0, h+.19, lz, glass); }
+    // Fachadas: pilastras y ventanas por vano y planta
+    const front = Math.floor(B.vanosLargo/2);
+    const facade = (len, bays, perBay, place) => {
+      for (let i = 0; i <= bays; i++) place('pil', -len/2+i*len/bays);
+      for (let i = 0; i < bays; i++) for (let f = 0; f < B.plantas; f++) for (let k = 0; k < perBay; k++) {
+        const bw = len/bays, x = -len/2+i*bw+bw*(k+1)/(perBay+1); place('win', x, f*fh+fh*.52, i, Math.min(.2, bw/(perBay+1)*.7), fh*.55);
+      }
+    };
+    for (const sz of [1, -1]) facade(W, B.vanosLargo, B.ventanasPorVanoLargo, (kind, x, y, bay, ww, wh) => {
+      const z = sz*(D/2);
+      if (kind === 'pil') { box(.09, h+.02, .07, x, h/2, z+sz*.02, trim); return; }
+      if (sz === 1 && B.acceso && bay === front) return;
+      box(ww+.05, wh+.05, .04, x, y, z+sz*.012, trim, building, false); box(ww, wh, .05, x, y, z+sz*.02, glass, building, false);
+    });
+    for (const sx of [1, -1]) facade(D, B.vanosFondo, B.ventanasPorVanoFondo, (kind, z, y, bay, ww, wh) => {
+      const x = sx*(W/2);
+      if (kind === 'pil') { box(.07, h+.02, .09, x+sx*.02, h/2, -z, trim); return; }
+      box(.04, wh+.05, ww+.05, x+sx*.012, y, -z, trim, building, false); box(.05, wh, ww, x+sx*.02, y, -z, glass, building, false);
+    });
+    // Acceso central: vano acristalado a doble altura, marquesina y rampa
+    if (B.acceso) { const bw = W/B.vanosLargo, z = D/2;
+      box(bw*.78, h*.86, .06, 0, h*.45, z+.03, glass); box(bw*.95, .04, .32, 0, fh*.95, z+.16, trim); box(bw*1.1, .03, .5, 0, .015, z+.25, paving, building, false); }
+    return {W, D};
+  }
+  function navesLegacy(M){
+    const gap = .04, totalW = M.naves*M.ancho+(M.naves-1)*gap;
+    for (let n = 0; n < M.naves; n++) nave(-totalW/2+M.ancho/2+n*(M.ancho+gap), M.ancho, M.fondo, M.alto);
+    if (M.puertas) for (let n = 0; n < M.naves; n++) { const x = -totalW/2+M.ancho/2+n*(M.ancho+gap); box(.75, .95, .1, x+(n%2 ? -.6 : .6), .48, M.fondo/2+.045, glass); }
+    return {W:totalW, D:M.fondo};
+  }
+  const M = site.maqueta, dims = M.tipo === 'bloque' ? bloque(M) : navesLegacy(M), totalW = dims.W;
+  box(totalW+.46, .12, dims.D+(M.tipo === 'bloque' ? .9 : .45), 0, -.07, M.tipo === 'bloque' ? .22 : 0, new T.MeshStandardMaterial({color:0x26394a}), building);
+  const fit = Math.max(1, (Math.max(totalW, dims.D)+1.4)/5.6);
   const ring = mesh(new T.RingGeometry(3.12, 3.135, 96), accent, 0, -.13, 0, world, false); ring.rotation.x = -Math.PI/2;
   const waveMat = new T.MeshBasicMaterial({color:chapters[0].color, transparent:true, opacity:0, side:T.DoubleSide, depthWrite:false});
   const wave = new T.Mesh(new T.RingGeometry(3.08, 3.17, 96), waveMat); wave.rotation.x = -Math.PI/2; wave.position.y = -.12; world.add(wave);
@@ -255,7 +298,7 @@ function init3D(T){
   ring.scale.setScalar(fit); grid.scale.setScalar(fit);
 
   // Red: cableado eléctrico en las primeras épocas, red digital al final
-  const network = new T.Group(); building.add(network); const hubPos = new T.Vector3(0, 1.6, 0), ends = [];
+  const network = new T.Group(); building.add(network); const hubPos = new T.Vector3(0, Math.max(1.6, buildingH+.75), 0), ends = [];
   const netLine = new T.LineBasicMaterial({color:0x9acae8, transparent:true, opacity:0});
   const netNode = new T.MeshBasicMaterial({color:0xd9a36b, transparent:true, opacity:0});
   const pulseMat = new T.SpriteMaterial({map:glowTex, color:0xffffff, transparent:true, opacity:0, blending:T.AdditiveBlending, depthWrite:false});
@@ -358,7 +401,7 @@ function init3D(T){
   function update(){
     const c = chapters[index], m = moodOf(index);
     accent.color.set(c.color); waveMat.color.set(c.color); lines.color.set(c.color);
-    brick.color.set(m.brick ?? 0xb06e49);
+    brick.color.set(m.brick ?? 0xb06e49); roofTop.color.set(m.verde ? 0x5f8f46 : 0x6d625c);
     const aspect = $('view').clientWidth/Math.max(1, $('view').clientHeight), k = renderer.xr.isPresenting ? 1 : aspect < 1.1 ? 1.6 : aspect < 1.5 ? 1.35 : 1;
     if (plan) { camTarget.set(0, 8.4, 1.6).multiplyScalar(k*fit); lookTarget.set(0, 0, 0); lines.color.set(0xe6f3ff); lines.opacity = .95; }
     else { camTarget.set(...m.cam).multiplyScalar(k*fit); lookTarget.set(...m.look); lines.opacity = .38; }

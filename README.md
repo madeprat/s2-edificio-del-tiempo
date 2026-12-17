@@ -1,8 +1,8 @@
 # La Centrifugadora · Experiencia patrimonial inmersiva
 
-> **Versión v0.8.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
+> **Versión v0.9.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
 
-Experiencia web independiente para Meta Quest y navegador convencional (WebXR + Three.js + hosting estático). No requiere APK, cuenta, backend, ni permisos para acceder a planos internos. La maqueta es conceptual: no reproduce la geometría ni la distribución real.
+Experiencia web independiente para Meta Quest y navegador convencional (WebXR + Three.js + hosting estático). No requiere APK, cuenta ni backend. La maqueta representa la volumetría exterior simplificada del edificio (bloque rectangular de dos plantas, ritmo de pilastras, acceso central y lucernario); no representa la distribución interior.
 
 ## Créditos y derechos
 
@@ -52,11 +52,18 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 ## Validación pendiente
 - Probar físicamente en Quest 3 con navegador actualizado: permisos XR, passthrough, puntero y arrastre, voz, legibilidad y rendimiento.
 - Ajustar en las gafas la distancia, altura y tamaño de las dos ventanas, y la legibilidad de los botones de la ficha.
-- Sustituir la maqueta conceptual por una geometría exterior basada en fotos públicas o documentación autorizada. No se ha reconstruido la planta real.
+- Contrastar la volumetría con fotografías de fachada: altura real, forma de los huecos, cornisa, posible cubierta original y desviación de la fachada lateral (no modelada).
 - Revisar el relato con documentación primaria: discrepancia 1905/1910, promotor inicial, usos históricos. No se presentan daños de la riada ni actividad de guerra como hechos del inmueble.
 - Una versión personalizada para una empresa (marca, contenidos institucionales) debe acordarse con ella. La versión actual no incluye logotipos ni información interna.
 
 ## Registro de cambios
+
+### v0.9 · 2026-12-17
+- Maqueta rehecha según la volumetría exterior real: bloque rectangular de dos plantas (proporción ≈ 60 × 45 m), 9 vanos de pilastras en las fachadas largas y 3 en las cortas, zócalo, imposta, cornisa y pretil.
+- Acceso central acristalado a doble altura con marquesina y rampa; lucernario sobre el atrio central.
+- La cubierta pasa a vegetal a partir de la rehabilitación (2019), de acuerdo con las cubiertas verdes del proyecto.
+- Nuevo tipo de maqueta `bloque` en `config.js`; el tipo `naves` se conserva para otros edificios.
+- Modo plano, ilustración de respaldo y textos del expediente actualizados: volumetría exterior simplificada, sin distribución interior.
 
 ### v0.8 · 2026-12-17
 - Gafas: la escena deja de ser una página plana. La maqueta girando y la ficha del tiempo son dos ventanas flotantes independientes, colocadas en arco frente a la persona y orientadas hacia ella, con flotación suave.
@@ -87,7 +94,7 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - Crédito «Idea e investigación histórica: Juan Antonio Pratdesaba Castro» en la portada, el pie y el README.
 - Proyecto convertido en plantilla reutilizable: textos, marca, créditos, expediente, notas del plano y maqueta se definen en `config.js`.
 - Ambientaciones por nombre (`mood` en cada hito) en lugar de por posición; número de hitos libre (línea temporal y RV se adaptan).
-- Maqueta paramétrica: número de naves, dimensiones, ventanas y puertas configurables.
+- Maqueta paramétrica: número de naves, dimensiones, ventanas y puertas configurables (tipo `naves`; desde v0.9 también tipo `bloque`).
 - Guía `PLANTILLA.md` para crear la experiencia de otro edificio.
 
 ### v0.3 · 2026-12-08
