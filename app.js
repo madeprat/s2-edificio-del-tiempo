@@ -289,36 +289,72 @@ function init3D(T){
   const camTarget = new T.Vector3(5, 3.8, 7.2), lookTarget = new T.Vector3(0, .35, 0), lookNow = lookTarget.clone(), tmpC = new T.Color();
   let bump = 0, waveT = 1, flickT = 0;
 
-  /* ---------- Paneles XR ---------- */
-  const exhibit = new T.Group(); scene.add(exhibit); exhibit.visible = false; const clickables = []; let slider, card, header, xrSession = null;
+  /* ---------- Ventanas XR: maqueta y ficha del tiempo flotando por separado ---------- */
+  const exhibit = new T.Group(); scene.add(exhibit); exhibit.visible = false;
+  const clickables = [], grabbables = [], buttons = []; let slider, xrSession = null, needLayout = false;
   const raycaster = new T.Raycaster(), rot = new T.Matrix4();
-  function panel(w, h, px, py, fn, draw){
+  function panel(parent, w, h, px, py, fn, draw){
     const cv = document.createElement('canvas'); cv.width = px; cv.height = py; const ctx = cv.getContext('2d'); const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace;
-    const p = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({map:tex, transparent:true, side:T.DoubleSide}));
-    p.userData = {cv, ctx, tex, fn, draw}; exhibit.add(p); if (fn) clickables.push(p); return p;
+    const p = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({map:tex, transparent:true, side:T.DoubleSide, depthWrite:false}));
+    p.userData = {cv, ctx, tex, fn, draw}; parent.add(p); if (fn) clickables.push(p); if (draw) { draw(ctx, cv); tex.needsUpdate = true; } return p;
   }
   function textWrap(ctx, str, x, y, max, line){ let row = ''; for (const word of str.split(' ')) { const test = row ? row+' '+word : word; if (ctx.measureText(test).width > max && row) { ctx.fillText(row, x, y); row = word; y += line; } else row = test; } ctx.fillText(row, x, y); return y+line; }
   function base(ctx, cv){ ctx.clearRect(0, 0, cv.width, cv.height); ctx.fillStyle = '#101e30'; ctx.beginPath(); ctx.roundRect(2, 2, cv.width-4, cv.height-4, 22); ctx.fill(); ctx.strokeStyle = '#52627b'; ctx.lineWidth = 3; ctx.stroke(); }
-  header = panel(2.5, .30, 1200, 144, null, (ctx, cv) => {
-    base(ctx, cv); ctx.fillStyle = '#dbf266'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(site.titulo.join(' ').toUpperCase().replace(/\.$/, ''), 34, 55);
-    ctx.fillStyle = '#b9c9dd'; ctx.font = '26px sans-serif'; ctx.fillText(site.lugar+' · '+site.periodo+' · Maqueta conceptual', 34, 103);
-  }); header.position.set(0, 1.13, -2.55);
-  card = panel(1.25, 1.12, 1000, 896, null, (ctx, cv) => {
+  function glassPlate(ctx, cv){
+    ctx.clearRect(0, 0, cv.width, cv.height); const g = ctx.createLinearGradient(0, 0, 0, cv.height);
+    g.addColorStop(0, 'rgba(40,62,92,.55)'); g.addColorStop(1, 'rgba(8,16,30,.72)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(3, 3, cv.width-6, cv.height-6, 36); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 3; ctx.stroke();
+  }
+  // Ventana: grupo flotante con placa de cristal y asa para moverla
+  function makeWindow(w, h){
+    const win = new T.Group(), inner = new T.Group(); win.add(inner); exhibit.add(win); win.userData.inner = inner;
+    const plate = panel(inner, w, h, 1024, Math.round(1024*h/w), null, glassPlate); plate.position.z = -.01; plate.userData.win = win; grabbables.push(plate);
+    const handle = panel(inner, .14, .02, 280, 40, () => {}, (ctx, cv) => { ctx.clearRect(0, 0, cv.width, cv.height); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.roundRect(4, 4, cv.width-8, cv.height-8, 16); ctx.fill(); });
+    handle.position.set(0, -h/2-.04, 0); handle.userData.win = win; handle.userData.grab = true; grabbables.push(handle); win.userData.handle = handle;
+    return win;
+  }
+  // Ventana 1: la maqueta girando
+  const winModel = makeWindow(1.15, .85);
+  const titleTab = panel(winModel.userData.inner, .62, .075, 1200, 145, null, (ctx, cv) => {
+    ctx.clearRect(0, 0, cv.width, cv.height); ctx.textAlign = 'center';
+    ctx.fillStyle = '#f4f6fb'; ctx.font = 'bold 52px sans-serif'; ctx.fillText(site.titulo.join(' ').replace(/\.$/, ''), 600, 62);
+    ctx.fillStyle = '#b9c9dd'; ctx.font = '30px sans-serif'; ctx.fillText(site.lugar+' · '+site.periodo+' · Maqueta conceptual', 600, 118); ctx.textAlign = 'left';
+  }); titleTab.position.set(0, .35, 0);
+  const modelAnchor = new T.Group(); modelAnchor.position.set(0, -.21, .12); winModel.userData.inner.add(modelAnchor);
+  // Ventana 2: la ficha del tiempo con su línea temporal y controles
+  const winCard = makeWindow(.68, .82); const ci = winCard.userData.inner;
+  const card = panel(ci, .62, .56, 1000, 896, null, (ctx, cv) => {
     base(ctx, cv); const c = chapters[index]; ctx.fillStyle = c.color; ctx.font = 'bold 30px sans-serif'; ctx.fillText(c.tag, 44, 64);
     ctx.font = '100px sans-serif'; ctx.fillText(c.year, 44, 180); ctx.fillStyle = '#fff'; ctx.font = 'bold 50px sans-serif';
     let y = textWrap(ctx, c.title, 44, 252, 912, 58)+20; ctx.font = '36px sans-serif'; ctx.fillStyle = '#e2eaf5'; y = textWrap(ctx, c.body, 44, y, 912, 48)+24;
     ctx.fillStyle = '#b6c7d9'; ctx.font = '25px sans-serif'; textWrap(ctx, c.note, 44, y, 912, 34);
-      }); card.position.set(.91, .34, -2.55);
-  slider = panel(2.48, .29, 1240, 145, uv => setChapter(Math.round(T.MathUtils.clamp((uv.x-.065)/.87, 0, 1)*(chapters.length-1))), (ctx, cv) => {
+  }); card.position.set(0, .125, 0);
+  slider = panel(ci, .62, .072, 1240, 145, uv => setChapter(Math.round(T.MathUtils.clamp((uv.x-.065)/.87, 0, 1)*(chapters.length-1))), (ctx, cv) => {
     base(ctx, cv); ctx.font = 'bold 22px sans-serif'; ctx.fillStyle = '#d2ddeb'; ctx.fillText('ARRASTRA EL TIEMPO', 35, 32);
     ctx.strokeStyle = '#62738b'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(80, 76); ctx.lineTo(1160, 76); ctx.stroke();
     chapters.forEach((c, i) => { const x = 80+i*1080/Math.max(1, chapters.length-1); ctx.fillStyle = i === index ? c.color : '#a5b4c9'; ctx.beginPath(); ctx.arc(x, 76, i === index ? 15 : 7, 0, Math.PI*2); ctx.fill(); ctx.font = i === index ? 'bold 23px sans-serif' : '22px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(c.year, x, 125); });
     ctx.textAlign = 'left';
-  }); slider.position.set(0, -.43, -2.55);
-  function button(label, x, fn){ const p = panel(.57, .18, 456, 144, fn, (ctx, cv) => { base(ctx, cv); ctx.fillStyle = '#dbf266'; ctx.font = 'bold 37px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(label, 228, 86); ctx.textAlign = 'left'; }); p.position.set(x, -.71, -2.55); return p; }
-  button('Anterior', -.91, () => setChapter(index-1)); button('Siguiente', -.30, () => setChapter(index+1));
-  button('Relato', .31, () => { audio.init(); if ($('voice').textContent === 'Detener relato') stopGuide(); else narrate(); }); button('Salir', .92, () => xrSession?.end());
+  }); slider.position.set(0, -.205, 0);
+  function button(label, i, fn){
+    const p = panel(ci, .114, .046, 456, 184, fn, (ctx, cv) => { base(ctx, cv); ctx.fillStyle = '#dbf266'; ctx.font = 'bold 44px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(label, 228, 108); ctx.textAlign = 'left'; });
+    p.position.set(-.2535+i*.12675, -.29, 0); buttons.push(p); return p;
+  }
+  button('Anterior', 0, () => setChapter(index-1)); button('Siguiente', 1, () => setChapter(index+1));
+  button('Relato', 2, () => { audio.init(); if ($('voice').textContent === 'Detener relato') stopGuide(); else narrate(); });
+  button('Recolocar', 3, () => { needLayout = true; }); button('Salir', 4, () => xrSession?.end());
 
+  // Coloca las ventanas en arco frente a la persona, mirándola
+  const headPos = new T.Vector3(), headDir = new T.Vector3(), fwd = new T.Vector3(), right = new T.Vector3();
+  function placeWindow(win, ahead, side, dy){
+    win.position.copy(headPos).addScaledVector(fwd, ahead).addScaledVector(right, side); win.position.y = headPos.y+dy;
+    win.lookAt(headPos.x, win.position.y, headPos.z);
+  }
+  function layoutWindows(fixed){
+    if (fixed) { headPos.set(0, 0, 0); headDir.set(0, 0, -1); } else { const xrCam = renderer.xr.getCamera(); xrCam.getWorldPosition(headPos); xrCam.getWorldDirection(headDir); }
+    fwd.set(headDir.x, 0, headDir.z); if (fwd.lengthSq() < 1e-4) fwd.set(0, 0, -1); fwd.normalize(); right.set(-fwd.z, 0, fwd.x);
+    placeWindow(winModel, 1.35, -.28, -.2); placeWindow(winCard, 1.05, .62, -.14);
+  }
   function update(){
     const c = chapters[index], m = moodOf(index);
     accent.color.set(c.color); waveMat.color.set(c.color); lines.color.set(c.color);
@@ -326,7 +362,7 @@ function init3D(T){
     const aspect = $('view').clientWidth/Math.max(1, $('view').clientHeight), k = renderer.xr.isPresenting ? 1 : aspect < 1.1 ? 1.6 : aspect < 1.5 ? 1.35 : 1;
     if (plan) { camTarget.set(0, 8.4, 1.6).multiplyScalar(k*fit); lookTarget.set(0, 0, 0); lines.color.set(0xe6f3ff); lines.opacity = .95; }
     else { camTarget.set(...m.cam).multiplyScalar(k*fit); lookTarget.set(...m.look); lines.opacity = .38; }
-    for (const p of exhibit.children) { const d = p.userData; if (d.draw) { d.draw(d.ctx, d.cv); d.tex.needsUpdate = true; } }
+    for (const p of [card, slider]) { const d = p.userData; d.draw(d.ctx, d.cv); d.tex.needsUpdate = true; }
   }
   function burst(){ bump = 1; waveT = 0; }
   // Modo plano: maqueta como dibujo técnico en vista cenital
@@ -339,13 +375,21 @@ function init3D(T){
     $('spin').textContent = spinning ? 'Pausar giro' : 'Reanudar giro'; update();
   }
 
-  function hit(controller){ rot.identity().extractRotation(controller.matrixWorld); raycaster.ray.origin.setFromMatrixPosition(controller.matrixWorld); raycaster.ray.direction.set(0, 0, -1).applyMatrix4(rot); return raycaster.intersectObjects(clickables, false)[0]; }
+  function hit(controller, list = clickables){ rot.identity().extractRotation(controller.matrixWorld); raycaster.ray.origin.setFromMatrixPosition(controller.matrixWorld); raycaster.ray.direction.set(0, 0, -1).applyMatrix4(rot); return raycaster.intersectObjects(list, false)[0]; }
   const controls = [];
   for (let i = 0; i < 2; i++) {
     const c = renderer.xr.getController(i); scene.add(c); controls.push(c);
     c.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(), new T.Vector3(0, 0, -4)]), new T.LineBasicMaterial({color:0xdbf266})));
-    c.addEventListener('selectstart', () => { const h = hit(c); c.userData.drag = h?.object === slider; if (h) h.object.userData.fn(h.uv); });
-    c.addEventListener('selectend', () => { c.userData.drag = false; }); c.addEventListener('disconnected', () => { c.userData.drag = false; });
+    const startGrab = h => { const win = h.object.userData.win; c.userData.grab = {win, dist:h.distance, offset:win.position.clone().sub(h.point)}; };
+    c.addEventListener('selectstart', () => {
+      const h = hit(c, [...clickables, ...grabbables]); if (!h) return;
+      if (h.object.userData.grab) return startGrab(h);
+      if (h.object.userData.fn) { c.userData.drag = h.object === slider; h.object.userData.fn(h.uv); }
+    });
+    // Botón lateral (grip): agarrar la ventana desde cualquier punto
+    c.addEventListener('squeezestart', () => { const h = hit(c, grabbables.concat(clickables)); if (!h) return; let o = h.object; while (o.parent && o.parent !== exhibit) o = o.parent; if (o.parent === exhibit) startGrab({object:{userData:{win:o}}, distance:h.distance, point:h.point}); });
+    const release = () => { c.userData.drag = false; c.userData.grab = null; };
+    c.addEventListener('selectend', release); c.addEventListener('squeezeend', release); c.addEventListener('disconnected', release);
   }
   function resize(){ const r = $('view').getBoundingClientRect(); if (!renderer.xr.isPresenting) { renderer.setSize(r.width, r.height); camera.aspect = r.width/r.height; camera.updateProjectionMatrix(); update(); } }
   new ResizeObserver(resize).observe($('view')); resize();
@@ -357,14 +401,14 @@ function init3D(T){
     try {
       audio.init(); $('splash').classList.add('hide');
       renderer.xr.setReferenceSpaceType('local'); xrSession = await navigator.xr.requestSession(mode, {optionalFeatures:['local-floor', 'hand-tracking']});
-      await renderer.xr.setSession(xrSession); exhibit.visible = true; world.scale.setScalar(.24); world.position.set(-.70, -.08, -2.43);
+      await renderer.xr.setSession(xrSession); modelAnchor.add(world); world.scale.setScalar(.13/fit); world.position.set(0, 0, 0); grid.visible = false; needLayout = true;
       scene.background = mode === 'immersive-vr' ? new T.Color(0x091324) : null; renderer.setClearColor(0x091324, mode === 'immersive-vr' ? 1 : 0);
-      xrSession.addEventListener('end', () => { xrSession = null; exhibit.visible = false; world.scale.setScalar(1); world.position.set(0, 0, 0); scene.background = null; renderer.setClearColor(0, 0); controls.forEach(c => c.userData.drag = false); resize(); stopGuide(); }, {once:true});
+      xrSession.addEventListener('end', () => { xrSession = null; exhibit.visible = false; scene.add(world); world.scale.setScalar(1); world.position.set(0, 0, 0); grid.visible = true; scene.background = null; renderer.setClearColor(0, 0); controls.forEach(c => { c.userData.drag = false; c.userData.grab = null; }); resize(); stopGuide(); }, {once:true});
     } catch (e) { $('status').textContent = 'No se pudo iniciar la sesión XR: '+e.message; }
   }
   for (const [id, mode] of [['vr', 'immersive-vr'], ['mr', 'immersive-ar']]) if (navigator.xr) navigator.xr.isSessionSupported(mode).then(ok => { $(id).disabled = !ok; $(id).onclick = () => startXR(mode); }).catch(() => {});
 
-  let time = 0, clock = 0;
+  let time = 0, clock = 0; const hovered = new Set(), tmpV = new T.Vector3(), tmpD = new T.Vector3();
   renderer.setAnimationLoop(t => {
     const dt = Math.min(.05, (t-time)/1000 || 0); time = t; clock += dt; const m = moodOf(index);
     // Interpolación suave hacia la época actual
@@ -391,8 +435,24 @@ function init3D(T){
     if (waveT < 1) { waveT = Math.min(1, waveT+dt*.9); wave.scale.setScalar(fit*(1+waveT*.55)); waveMat.opacity = (1-waveT)*.9; }
     if (spinning && !down) angle += dt*.15; building.rotation.y = angle;
     if (renderer.xr.isPresenting) {
-      for (const c of controls) if (c.userData.drag) { const h = hit(c); if (h?.object === slider) { const i = Math.round(T.MathUtils.clamp((h.uv.x-.065)/.87, 0, 1)*(chapters.length-1)); if (i !== index) setChapter(i); } }
+      hovered.clear();
+      for (const c of controls) {
+        const g = c.userData.grab;
+        if (g) {
+          // Mover la ventana siguiendo el rayo y girarla hacia la persona
+          rot.identity().extractRotation(c.matrixWorld); const o = tmpV.setFromMatrixPosition(c.matrixWorld), d = tmpD.set(0, 0, -1).applyMatrix4(rot);
+          g.win.position.copy(o).addScaledVector(d, g.dist).add(g.offset);
+          renderer.xr.getCamera().getWorldPosition(headPos); g.win.lookAt(headPos.x, g.win.position.y, headPos.z);
+          continue;
+        }
+        const h = hit(c, [...clickables, ...grabbables.filter(x => x.userData.grab)]); if (h) hovered.add(h.object);
+        if (c.userData.drag && h?.object === slider) { const i = Math.round(T.MathUtils.clamp((h.uv.x-.065)/.87, 0, 1)*(chapters.length-1)); if (i !== index) setChapter(i); }
+      }
+      for (const b of [...buttons, slider, winModel.userData.handle, winCard.userData.handle]) b.scale.setScalar(T.MathUtils.lerp(b.scale.x, hovered.has(b) ? 1.06 : 1, .3));
+      // Flotación suave de cada ventana
+      winModel.userData.inner.position.y = Math.sin(clock*.8)*.004; winCard.userData.inner.position.y = Math.sin(clock*.8+1.7)*.004;
     } else {
+      if (preview) { camera.position.set(0, 0, 0); camera.lookAt(.12, -.17, -1.2); renderer.render(scene, camera); return; }
       // Plano de cámara por época con ligera deriva
       const kc = reduceMotion ? 1 : 1-Math.exp(-dt*1.1);
       camera.position.lerp(camTarget, kc); lookNow.lerp(lookTarget, kc);
@@ -400,7 +460,11 @@ function init3D(T){
       camera.lookAt(lookNow);
     }
     renderer.render(scene, camera);
+    if (renderer.xr.isPresenting && needLayout) { layoutWindows(); needLayout = false; exhibit.visible = true; }
   });
+  // Vista previa de la composición de las gafas en escritorio (añadir ?vistaRV a la dirección)
+  const preview = new URLSearchParams(location.search).has('vistaRV');
+  if (preview) { modelAnchor.add(world); world.scale.setScalar(.13/fit); grid.visible = false; layoutWindows(true); exhibit.visible = true; camera.fov = 70; camera.updateProjectionMatrix(); }
   sceneApi = {update, burst, blueprint, reset:() => { angle = plan ? 0 : .45; }}; update();
   $('status').textContent = 'Visor 3D activo. Arrastra la maqueta para girarla. En Meta Quest abre esta página por HTTPS y selecciona RV o realidad mixta si está disponible.';
 }

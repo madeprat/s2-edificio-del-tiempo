@@ -3,7 +3,7 @@
 El motor (`app.js`, `style.css`, `index.html`) es común. Cada edificio se define con tres archivos de contenido.
 
 ## 1. Copiar el proyecto
-Crear un repositorio nuevo a partir de este (por ejemplo `nombre-edificio-del-tiempo`) y activar GitHub Pages desde `main` / raíz.
+Crear un repositorio nuevo a partir de este (convención: `EPI_nombreedificio_ciudad`, por ejemplo `EPI_lacentrifugadora_valencia`) y activar GitHub Pages desde `main` / raíz.
 
 ## 2. `config.js`: identidad y maqueta
 - `aviso`, `avisoLargo`, `version`: frase de independencia (corta en la portada, completa en el pie) y versión.

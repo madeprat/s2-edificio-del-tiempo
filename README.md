@@ -1,8 +1,8 @@
 # La Centrifugadora · Experiencia patrimonial inmersiva
 
-> **Versión v0.7.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
+> **Versión v0.8.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
 
-Prototipo web independiente para Meta Quest y navegador convencional, inspirado en la arquitectura del simulacro de continuidad MR (WebXR + Three.js + hosting estático). No requiere APK, cuenta, backend, ni permisos para acceder a planos internos. La maqueta es conceptual: no reproduce la geometría ni la distribución real.
+Experiencia web independiente para Meta Quest y navegador convencional (WebXR + Three.js + hosting estático). No requiere APK, cuenta, backend, ni permisos para acceder a planos internos. La maqueta es conceptual: no reproduce la geometría ni la distribución real.
 
 ## Créditos y derechos
 
@@ -18,12 +18,25 @@ El proyecto funciona como plantilla para otros edificios: el contenido vive en `
 
 ## Publicación en GitHub Pages
 
-1. Repositorio privado durante revisión. Si el plan no permite Pages privado, verificar autorización corporativa antes de publicar.
-2. Los archivos se alojan en la raíz de main (incluido .nojekyll).
-3. Settings → Pages → Build and deployment → Deploy from a branch → main / (root) → Save.
-4. Abrir la URL que GitHub Pages muestre. Para un repositorio público con ese nombre y propietario, normalmente sería https://madeprat.github.io/s2-edificio-del-tiempo/ (pendiente de activar y verificar).
+1. Los archivos se alojan en la raíz de `main` (incluido `.nojekyll`).
+2. Settings → Pages → Build and deployment → Deploy from a branch → `main` / (root).
+3. URL publicada: https://madeprat.github.io/EPI_lacentrifugadora_valencia/
 
-En Meta Quest Browser, abrir por HTTPS y elegir «Realidad mixta» (immersive-ar) o «Entrar en RV» (immersive-vr), según disponibilidad. Mirar al frente al entrar. Apuntar con el mando a los botones y mantener el gatillo sobre la línea temporal para arrastrar. La interacción con manos depende del soporte de input del navegador; no se implementa reconocimiento de gestos propio. En escritorio se puede arrastrar la maqueta y el control temporal.
+## Uso en las gafas (Meta Quest)
+
+En Meta Quest Browser, abrir la URL y elegir «Realidad mixta» (immersive-ar) o «Entrar en RV» (immersive-vr). Mirar al frente al entrar: la escena se compone alrededor de la persona.
+
+- **Dos ventanas flotantes independientes**, orientadas hacia quien mira:
+  - a la izquierda, la **maqueta girando** dentro de su propia ventana de cristal, con su título;
+  - a la derecha, la **ficha del tiempo**: hito, año, relato, cautela, línea temporal y botones.
+- **Mover una ventana**: apuntar a la barra que hay debajo de ella y mantener el gatillo, o apuntar a cualquier parte de la ventana y mantener el botón lateral (grip). La ventana sigue al mando y se gira sola hacia la persona.
+- **Línea temporal**: mantener el gatillo y arrastrar.
+- **Botones**: Anterior, Siguiente, Relato, Recolocar (vuelve a colocar las ventanas frente a la mirada actual) y Salir.
+- La interacción con manos depende del soporte del navegador; no se implementa reconocimiento de gestos propio.
+
+**Vista previa en escritorio**: añadir `?vistaRV` a la dirección para ver la composición de las gafas en el navegador.
+
+En escritorio se puede arrastrar la maqueta y el control temporal.
 
 ## Ejecución local
 
@@ -34,15 +47,24 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - historia.js: ocho hitos, narración, cautelas y fuentes.
 - config.js: identidad, créditos y maqueta del edificio.
 - ficha.js: expediente de datos públicos.
-- app.js: motor común: maqueta low-poly, ambientación por época (luz, cámara, partículas, sonido generado con WebAudio), subtítulos generada con geometrías, escena WebXR, controles, narración y visita guiada.
+- app.js: motor común: maqueta low-poly, ambientación por época (luz, cámara, partículas, sonido generado con WebAudio), subtítulos, maqueta generada con geometrías, escena WebXR, controles, narración y visita guiada.
 
 ## Validación pendiente
 - Probar físicamente en Quest 3 con navegador actualizado: permisos XR, passthrough, puntero y arrastre, voz, legibilidad y rendimiento.
+- Ajustar en las gafas la distancia, altura y tamaño de las dos ventanas, y la legibilidad de los botones de la ficha.
 - Sustituir la maqueta conceptual por una geometría exterior basada en fotos públicas o documentación autorizada. No se ha reconstruido la planta real.
 - Revisar el relato con documentación primaria: discrepancia 1905/1910, promotor inicial, usos históricos. No se presentan daños de la riada ni actividad de guerra como hechos del inmueble.
-- Obtener autorización corporativa antes de publicar el nombre/marca y contenidos institucionales. No se incluyen logotipos gráficos oficiales ni información interna.
+- Una versión personalizada para una empresa (marca, contenidos institucionales) debe acordarse con ella. La versión actual no incluye logotipos ni información interna.
 
 ## Registro de cambios
+
+### v0.8 · 2026-12-17
+- Gafas: la escena deja de ser una página plana. La maqueta girando y la ficha del tiempo son dos ventanas flotantes independientes, colocadas en arco frente a la persona y orientadas hacia ella, con flotación suave.
+- Las ventanas se pueden agarrar y mover (asa inferior con el gatillo o grip sobre la ventana) y se giran solas hacia quien mira.
+- Nuevo botón «Recolocar» para volver a colocar las ventanas frente a la mirada actual; respuesta visual al apuntar a botones y asas.
+- En las gafas se oculta la rejilla del suelo y la maqueta se ajusta al tamaño de su ventana.
+- Vista previa de la composición de las gafas en escritorio con `?vistaRV`.
+- Repositorio renombrado a `EPI_lacentrifugadora_valencia`.
 
 ### v0.7 · 2026-12-08
 - Carátula reordenada como unos créditos: quién presenta, de quién es, título, lugar y época, acciones y una única línea legal.
