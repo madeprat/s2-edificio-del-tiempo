@@ -12,6 +12,9 @@ alguna de uso, copia o modificación.
 
 Elementos de terceros, sujetos a sus propias condiciones:
 - Three.js (licencia MIT), cargado desde jsDelivr.
+- Narración sintética provisional (assets/voz) generada con Piper, modelo es mls_9972,
+  entrenado con el corpus Multilingual LibriSpeech (licencia CC BY 4.0).
+- Las recreaciones de época de assets/img son imágenes generadas con IA, no fotografías históricas.
 - Las marcas, denominaciones y nombres comerciales citados en los contenidos, incluido el
   nombre del edificio, pertenecen a sus respectivos titulares; su mención no implica
   respaldo ni relación comercial.

@@ -1,6 +1,6 @@
 # La Centrifugadora · Experiencia patrimonial inmersiva
 
-> **Versión v1.1.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
+> **Versión v1.2.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
 
 Experiencia web independiente para Meta Quest y navegador convencional (WebXR + Three.js + hosting estático). No requiere APK, cuenta ni backend. La maqueta representa la volumetría exterior simplificada del edificio (cuatro naves paralelas a dos aguas con teja y lucernarios, fachada de ladrillo con pilastras y arcos rebajados, porche de entrada, patio y jardín); no representa la distribución interior.
 
@@ -35,23 +35,28 @@ En Meta Quest Browser, abrir la URL y elegir «Realidad mixta» (immersive-ar) o
 - **Botones**: Anterior, Siguiente, Relato, Recolocar (vuelve a colocar las ventanas frente a la mirada actual) y Salir.
 - La interacción con manos depende del soporte del navegador; no se implementa reconocimiento de gestos propio.
 
+**Sonido**: el ambiente está hecho solo con tonos suaves de registro medio y un compresor final, para no saturar los altavoces de las gafas. La narración se activa con «Relato» o con la visita guiada.
+
 **Vista previa en escritorio**: añadir `?vistaRV` a la dirección para ver la composición de las gafas en el navegador.
 
 En escritorio se puede arrastrar la maqueta y el control temporal.
 
 ## Ejecución local
 
-Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest se necesita HTTPS con certificado confiable. Three.js 0.160.1 se descarga de jsDelivr; el prototipo necesita red para esa dependencia. Sin WebGL/CDN, la cronología y voz siguen disponibles y aparece una ilustración vectorial. La voz usa síntesis del navegador (es-ES), su disponibilidad y calidad dependen del dispositivo.
+Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest se necesita HTTPS con certificado confiable. Three.js 0.160.1 se descarga de jsDelivr; el prototipo necesita red para esa dependencia. Sin WebGL/CDN, la cronología y voz siguen disponibles y aparece una ilustración vectorial. La narración usa la síntesis de voz del navegador (es-ES) cuando existe; donde no existe (Meta Quest Browser no la incluye) suenan los audios de `assets/voz/`, con subtítulos sincronizados en la página y dentro de las gafas.
 
 ## Archivos
 - index.html y style.css: experiencia de museo digital.
 - historia.js: ocho hitos, narración, cautelas y fuentes.
 - config.js: identidad, créditos y maqueta del edificio.
 - ficha.js: expediente de datos públicos.
+- assets/voz/: narración por hito (`1905.mp3` … `futuro.mp3`) y `tiempos.json` con el inicio de cada frase para los subtítulos. Voz sintética provisional; se regenera con `herramientas/generar_voz.py`.
 - assets/img/: recreaciones de época optimizadas para web (una por hito). Los originales están en assets/image/.
 - app.js: motor común: maqueta low-poly, ambientación por época (luz, cámara, partículas, sonido generado con WebAudio), subtítulos, maqueta generada con geometrías, escena WebXR, controles, narración y visita guiada.
 
 ## Validación pendiente
+- Probar en Quest 3 el nuevo sonido de ambiente (sin distorsión) y la narración grabada con subtítulos en las gafas.
+- Sustituir la voz sintética provisional por una grabación propia (ver PLANTILLA.md).
 - Confirmar el origen y los derechos de `assets/image/fachada1.jpg` y `assets/image/imagen_edificio_erhabilitado.jpg` antes de mostrarlas en la experiencia (hoy solo se usan como referencia del modelado).
 - Probar físicamente en Quest 3 con navegador actualizado: permisos XR, passthrough, puntero y arrastre, voz, legibilidad y rendimiento.
 - Ajustar en las gafas la distancia, altura y tamaño de las dos ventanas, y la legibilidad de los botones de la ficha.
@@ -60,6 +65,12 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - Una versión personalizada para una empresa (marca, contenidos institucionales) debe acordarse con ella. La versión actual no incluye logotipos ni información interna.
 
 ## Registro de cambios
+
+### v1.2 · 2026-12-17
+- Gafas: la narración no sonaba porque Meta Quest Browser no tiene síntesis de voz. Ahora la experiencia reproduce audios de narración por hito cuando el navegador no tiene voz propia, con subtítulos sincronizados por frase en la página y en una franja dentro de la ventana de la maqueta en las gafas. La visita guiada avanza al terminar cada audio.
+- Sonido de ambiente rehecho para altavoces pequeños: se eliminan los graves de 55 Hz, la onda de sierra y los efectos de ruido blanco (transición y lluvia), que en las gafas sonaban como un transistor. Ahora son tonos senoidales suaves, gotas tonales para la lluvia, transición tonal y compresor final.
+- Detección de síntesis de voz más robusta.
+- Narración sintética provisional en `assets/voz/` (Piper, CC BY 4.0) y script `herramientas/generar_voz.py` para regenerarla; ajuste `narracion` en `config.js` para usar siempre los audios cuando haya una grabación propia.
 
 ### v1.1 · 2026-12-17
 - Recreaciones de época generadas con IA para 1905, 1910, 1921, 1936 y 1957, siempre etiquetadas como recreación («no es fotografía histórica ni representa el inmueble»).

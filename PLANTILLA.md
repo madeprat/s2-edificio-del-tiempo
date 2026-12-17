@@ -30,6 +30,12 @@ Cada hito lleva:
 
 El número de hitos es libre: la línea temporal, el deslizador y los paneles de RV se adaptan.
 
+## Narración grabada (`assets/voz/`)
+- Un archivo por hito con el año en minúsculas: `1905.mp3`, …, `futuro.mp3`.
+- `tiempos.json` indica, por hito, el segundo en que empieza cada frase del campo `voice` (para los subtítulos). Con `"1905": true` los subtítulos se reparten en proporción a la longitud de cada frase.
+- Voz sintética: `python3 herramientas/generar_voz.py RUTA/modelo.onnx`.
+- Grabación propia (recomendado): grabar cada relato tal cual está escrito, guardarlo con el mismo nombre, poner `true` en su entrada de `tiempos.json` y `narracion: 'archivos'` en `config.js`.
+
 ## 4. `ficha.js`: expediente de datos públicos
 Lista de tarjetas `{k, v, src}`, donde `src` son pares `[nombre de la fuente, URL]`. Dejar la lista vacía oculta la sección.
 

@@ -4,7 +4,7 @@ import {site} from './config.js';
 const $ = id => document.getElementById(id);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let index = 0, spinning = true, guided = false, guideTimer, voiceToken = 0, sceneApi, voice = null;
-const speakable = 'speechSynthesis' in window;
+const speakable = !!window.speechSynthesis && 'SpeechSynthesisUtterance' in window;
 
 // Ambientación libre de cada época (recreación visual y sonora, no dato histórico).
 // cam/look: plano de cámara en escritorio · pad: [nota base Hz, filtro Hz] del fondo sonoro.
@@ -23,59 +23,60 @@ export const PRESETS = {
 const PRESET_ORDER = Object.keys(PRESETS);
 const moodOf = i => PRESETS[chapters[i]?.mood] || PRESETS[PRESET_ORDER[Math.round(i/Math.max(1, chapters.length-1)*(PRESET_ORDER.length-1))]];
 
-/* ---------- Sonido generado (WebAudio, sin archivos) ---------- */
+/* ---------- Sonido generado (WebAudio, sin archivos) ----------
+   Pensado para altavoces pequeños (gafas, móvil): solo tonos senoidales en registro medio,
+   sin graves profundos ni ruido blanco, con compresor final para evitar saturación. */
 const audio = {
   ctx:null, on:true, duck:false,
   init(){
     if (this.ctx || !this.on) return;
     const C = window.AudioContext || window.webkitAudioContext; if (!C) { this.on = false; return; }
     const ctx = this.ctx = new C();
-    this.master = ctx.createGain(); this.master.gain.value = 0; this.master.connect(ctx.destination);
-    // Eco suave para dar sensación de espacio
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -24; comp.ratio.value = 4; comp.connect(ctx.destination);
+    this.master = ctx.createGain(); this.master.gain.value = 0; this.master.connect(comp);
     const delay = ctx.createDelay(); delay.delayTime.value = .33;
-    const fb = ctx.createGain(); fb.gain.value = .35; const wet = ctx.createGain(); wet.gain.value = .25;
+    const fb = ctx.createGain(); fb.gain.value = .3; const wet = ctx.createGain(); wet.gain.value = .22;
     delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(this.master);
     this.bus = ctx.createGain(); this.bus.connect(this.master); this.bus.connect(delay);
-    // Fondo armónico
-    this.filter = ctx.createBiquadFilter(); this.filter.type = 'lowpass'; this.filter.frequency.value = 600; this.filter.Q.value = .7;
-    const padGain = ctx.createGain(); padGain.gain.value = .11; this.filter.connect(padGain); padGain.connect(this.bus);
-    this.oscs = [[1,'triangle',-6,.35],[1.5,'sine',5,.3],[2,'sine',-3,.25],[.5,'sine',0,.6]].map(([mul,type,det,vol]) => {
-      const o = ctx.createOscillator(); o.type = type; o.detune.value = det; o.frequency.value = 110*mul;
+    // Fondo armónico suave (raíz, quinta y octava, solo senos)
+    this.filter = ctx.createBiquadFilter(); this.filter.type = 'lowpass'; this.filter.frequency.value = 1200; this.filter.Q.value = .5;
+    const padGain = ctx.createGain(); padGain.gain.value = .06; this.filter.connect(padGain); padGain.connect(this.bus);
+    this.oscs = [[1, 0, .4], [1.5, 4, .25], [2, -3, .18]].map(([mul, det, vol]) => {
+      const o = ctx.createOscillator(); o.type = 'sine'; o.detune.value = det; o.frequency.value = 220*mul;
       const g = ctx.createGain(); g.gain.value = vol; o.connect(g); g.connect(this.filter); o.start(); return {o, mul};
     });
-    const lfo = ctx.createOscillator(); lfo.frequency.value = .07; const lg = ctx.createGain(); lg.gain.value = 180;
-    lfo.connect(lg); lg.connect(this.filter.frequency); lfo.start();
-    // Ruido base (lluvia y transiciones)
-    const buf = ctx.createBuffer(1, ctx.sampleRate*2, ctx.sampleRate); const d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random()*2-1; this.noise = buf;
-    const rs = ctx.createBufferSource(); rs.buffer = buf; rs.loop = true;
-    const rf = ctx.createBiquadFilter(); rf.type = 'bandpass'; rf.frequency.value = 1400; rf.Q.value = .6;
-    this.rainGain = ctx.createGain(); this.rainGain.gain.value = 0; rs.connect(rf); rf.connect(this.rainGain); this.rainGain.connect(this.master); rs.start();
-    // Zumbido digital (2024 en adelante)
-    const h = ctx.createOscillator(); h.type = 'sawtooth'; h.frequency.value = 55;
-    const hf = ctx.createBiquadFilter(); hf.type = 'lowpass'; hf.frequency.value = 180;
-    this.humGain = ctx.createGain(); this.humGain.gain.value = 0; h.connect(hf); hf.connect(this.humGain); this.humGain.connect(this.master); h.start();
+    const lfo = ctx.createOscillator(); lfo.frequency.value = .08; const lg = ctx.createGain(); lg.gain.value = .02;
+    lfo.connect(lg); lg.connect(padGain.gain); lfo.start();
+    // Lluvia (1957): gotas suaves sintetizadas como pequeños tonos aleatorios, no ruido
+    this.rainLevel = 0; this.rainTimer = setInterval(() => this.drop(), 90);
     this.mood(index); this.level();
   },
-  level(){ if (!this.ctx) return; this.master.gain.setTargetAtTime(!this.on ? 0 : this.duck ? .2 : .5, this.ctx.currentTime, .6); },
+  level(){ if (!this.ctx) return; this.master.gain.setTargetAtTime(!this.on ? 0 : this.duck ? .12 : .35, this.ctx.currentTime, .6); },
   setDuck(v){ this.duck = v; this.level(); },
   mood(i){
-    if (!this.ctx) return; const m = moodOf(i), t = this.ctx.currentTime;
-    for (const {o, mul} of this.oscs) o.frequency.setTargetAtTime(m.pad[0]*mul, t, 1.2);
-    this.filter.frequency.setTargetAtTime(m.pad[1], t, 1.2);
-    this.rainGain.gain.setTargetAtTime(m.rain*.09, t, 1);
-    this.humGain.gain.setTargetAtTime((m.hum || 0)*.035, t, 1.5);
+    if (!this.ctx) return; const m = moodOf(i), t = this.ctx.currentTime, base = m.pad[0]*2;
+    for (const {o, mul} of this.oscs) o.frequency.setTargetAtTime(base*mul, t, 1.2);
+    this.filter.frequency.setTargetAtTime(Math.max(700, m.pad[1]), t, 1.2); this.rainLevel = m.rain;
+  },
+  drop(){
+    if (!this.ctx || !this.on || this.rainLevel < .5 || Math.random() > .55) return;
+    const ctx = this.ctx, t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(1400+Math.random()*1600, t); o.frequency.exponentialRampToValueAtTime(600, t+.06);
+    g.gain.setValueAtTime(.025*Math.random(), t); g.gain.exponentialRampToValueAtTime(.0001, t+.08);
+    o.connect(g); g.connect(this.bus); o.start(t); o.stop(t+.1);
   },
   whoosh(i){
-    if (!this.ctx || !this.on) return; const ctx = this.ctx, t = ctx.currentTime;
-    const s = ctx.createBufferSource(); s.buffer = this.noise;
-    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2;
-    f.frequency.setValueAtTime(250, t); f.frequency.exponentialRampToValueAtTime(2600, t+.55); f.frequency.exponentialRampToValueAtTime(600, t+1.1);
-    const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.16, t+.35); g.gain.exponentialRampToValueAtTime(.001, t+1.2);
-    s.connect(f); f.connect(g); g.connect(this.bus); s.start(t); s.stop(t+1.3);
-    const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = moodOf(i).pad[0]*4;
-    const og = ctx.createGain(); og.gain.setValueAtTime(0, t+.3); og.gain.linearRampToValueAtTime(.07, t+.34); og.gain.exponentialRampToValueAtTime(.001, t+2.2);
-    o.connect(og); og.connect(this.bus); o.start(t+.3); o.stop(t+2.3);
+    // Transición: acorde suave que asciende y campanilla, sin ruido
+    if (!this.ctx || !this.on) return; const ctx = this.ctx, t = ctx.currentTime, base = moodOf(i).pad[0]*2;
+    for (const [mul, vol] of [[1, .05], [1.5, .035], [2, .025]]) {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine';
+      o.frequency.setValueAtTime(base*mul*.84, t); o.frequency.exponentialRampToValueAtTime(base*mul, t+.6);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t+.35); g.gain.exponentialRampToValueAtTime(.0001, t+1.6);
+      o.connect(g); g.connect(this.bus); o.start(t); o.stop(t+1.7);
+    }
+    const o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'sine'; o.frequency.value = base*4;
+    og.gain.setValueAtTime(0, t+.3); og.gain.linearRampToValueAtTime(.04, t+.33); og.gain.exponentialRampToValueAtTime(.0001, t+2);
+    o.connect(og); og.connect(this.bus); o.start(t+.3); o.stop(t+2.1);
   }
 };
 
@@ -86,9 +87,18 @@ function pickVoice(){
   return all.sort((a, b) => score(b) - score(a))[0] || null;
 }
 if (speakable) { voice = pickVoice(); speechSynthesis.addEventListener?.('voiceschanged', () => { voice = pickVoice(); }); }
-function showCaption(text){ const c = $('caption'); c.textContent = text; c.classList.add('on'); }
-function hideCaption(){ $('caption').classList.remove('on'); }
-function stopVoice(){ voiceToken++; clearTimeout(guideTimer); if (speakable) speechSynthesis.cancel(); $('voice').textContent = 'Escuchar relato'; hideCaption(); audio.setDuck(false); }
+function showCaption(text){ const c = $('caption'); c.textContent = text; c.classList.add('on'); sceneApi?.caption(text); }
+function hideCaption(){ $('caption').classList.remove('on'); sceneApi?.caption(''); }
+// Narración grabada (assets/voz): se usa donde el navegador no tiene síntesis de voz (p. ej. Meta Quest)
+let narrAudio = null, tiempos = {};
+fetch('assets/voz/tiempos.json').then(r => r.ok ? r.json() : {}).then(j => { tiempos = j || {}; }).catch(() => {});
+function unlockNarration(){
+  if (narrAudio) return; narrAudio = new Audio(); narrAudio.preload = 'auto';
+  narrAudio.src = 'assets/voz/silencio.mp3'; narrAudio.play().catch(() => {});
+}
+const useFiles = c => !!tiempos[c.year] && (!speakable || site.narracion === 'archivos');
+function stopVoice(){ voiceToken++; clearTimeout(guideTimer); if (speakable) speechSynthesis.cancel();
+  if (narrAudio) { narrAudio.onended = narrAudio.ontimeupdate = narrAudio.onerror = null; narrAudio.pause(); } $('voice').textContent = 'Escuchar relato'; hideCaption(); audio.setDuck(false); }
 function narrate(){
   stopVoice(); const token = voiceToken;
   // Frase a frase: permite subtítulos y evita que Chrome corte las locuciones largas
@@ -100,13 +110,33 @@ function narrate(){
   const step = () => {
     if (token !== voiceToken) return; if (k >= parts.length) return done();
     const text = parts[k++]; showCaption(text);
-    if (!speakable) { guideTimer = setTimeout(step, Math.max(2600, text.length*62)); return; }
+    if (!speakable || textOnly) { guideTimer = setTimeout(step, Math.max(2600, text.length*62)); return; }
     const u = new SpeechSynthesisUtterance(text); u.lang = 'es-ES'; if (voice) u.voice = voice; u.rate = .95;
     u.onend = () => setTimeout(step, 180);
     u.onerror = e => { if (token !== voiceToken || e.error === 'interrupted' || e.error === 'canceled') return; guideTimer = setTimeout(step, text.length*62); };
     speechSynthesis.speak(u);
   };
-  $('voice').textContent = 'Detener relato'; audio.setDuck(true); step();
+  $('voice').textContent = 'Detener relato'; audio.setDuck(true);
+  let textOnly = false; const c = chapters[index];
+  if (useFiles(c)) {
+    unlockNarration(); const starts = tiempos[c.year]; let shown = -1;
+    const fallback = () => { if (token !== voiceToken) return; textOnly = true; k = 0; step(); };
+    narrAudio.onended = () => { if (token === voiceToken) done(); };
+    narrAudio.onerror = fallback;
+    narrAudio.ontimeupdate = () => {
+      if (token !== voiceToken) return; let n = 0;
+      let st = starts;
+      if (!Array.isArray(st)) { // grabación propia sin tiempos: reparto proporcional a la longitud de cada frase
+        const tot = parts.reduce((a, p) => a+p.length, 0), dur = narrAudio.duration || 1; let acc = 0;
+        st = parts.map(p => { const v = acc/tot*dur; acc += p.length; return v; });
+      }
+      while (n+1 < st.length && narrAudio.currentTime >= st[n+1]) n++;
+      if (n !== shown) { shown = n; showCaption(parts[n] || ''); }
+    };
+    narrAudio.src = 'assets/voz/'+c.year.toLowerCase()+'.mp3'; narrAudio.play().catch(fallback);
+    return;
+  }
+  step();
 }
 function stopGuide(){ guided = false; stopVoice(); $('auto').textContent = 'Visita guiada'; $('progress').classList.remove('on'); sceneApi?.update(); }
 function startGuide(){ guided = true; $('auto').textContent = 'Detener visita'; $('progress').classList.add('on'); setChapter(0, true); }
@@ -196,16 +226,16 @@ applySite();
 chapters.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c.year; b.onclick = () => setChapter(i); $('ticks').append(b); });
 $('range').oninput = e => setChapter(+e.target.value);
 $('prev').onclick = () => setChapter(index-1); $('next').onclick = () => setChapter(index+1);
-$('voice').onclick = () => { audio.init(); if ($('voice').textContent === 'Detener relato') stopGuide(); else narrate(); };
-$('auto').onclick = () => { audio.init(); if (guided) stopGuide(); else startGuide(); };
+$('voice').onclick = () => { audio.init(); unlockNarration(); if ($('voice').textContent === 'Detener relato') stopGuide(); else narrate(); };
+$('auto').onclick = () => { audio.init(); unlockNarration(); if (guided) stopGuide(); else startGuide(); };
 $('spin').onclick = () => { spinning = !spinning; $('spin').textContent = spinning ? 'Pausar giro' : 'Reanudar giro'; };
 $('reset').onclick = () => sceneApi?.reset();
 $('bd-label').onclick = openLightbox; $('lb-close').onclick = closeLightbox;
 $('lightbox').onclick = e => { if (e.target.id === 'lightbox') closeLightbox(); };
 $('sound').onclick = () => { audio.on = !audio.on; $('sound').textContent = 'Sonido: '+(audio.on ? 'sí' : 'no'); $('sound').setAttribute('aria-pressed', audio.on); if (audio.on) audio.init(); audio.level(); };
 function closeSplash(){ $('splash').classList.add('hide'); audio.init(); }
-$('start-guided').onclick = () => { closeSplash(); startGuide(); };
-$('start-free').onclick = () => { closeSplash(); setChapter(index); };
+$('start-guided').onclick = () => { unlockNarration(); closeSplash(); startGuide(); };
+$('start-free').onclick = () => { unlockNarration(); closeSplash(); setChapter(index); };
 document.addEventListener('keydown', e => {
   if (!$('lightbox').hidden) { if (e.key === 'Escape') closeLightbox(); return; }
   if (!$('splash').classList.contains('hide')) return;
@@ -449,6 +479,15 @@ function init3D(T){
     ctx.fillStyle = '#f4f6fb'; ctx.font = 'bold 52px sans-serif'; ctx.fillText(site.titulo.join(' ').replace(/\.$/, ''), 600, 62);
     ctx.fillStyle = '#b9c9dd'; ctx.font = '30px sans-serif'; ctx.fillText(site.lugar+' · '+site.periodo+' · Maqueta conceptual', 600, 118); ctx.textAlign = 'left';
   }); titleTab.position.set(0, .35, 0);
+  // Subtítulos del relato dentro de las gafas
+  let subText = '';
+  const subtitle = panel(winModel.userData.inner, 1.05, .1, 1500, 143, null, (ctx, cv) => {
+    ctx.clearRect(0, 0, cv.width, cv.height); const t = subText; if (!t) return;
+    ctx.fillStyle = 'rgba(5,11,21,.82)'; ctx.beginPath(); ctx.roundRect(4, 4, cv.width-8, cv.height-8, 24); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '34px sans-serif'; ctx.textAlign = 'center';
+    const words = t.split(' '), lines = ['']; for (const w of words) { const test = (lines[lines.length-1]+' '+w).trim(); if (ctx.measureText(test).width > 1420 && lines[lines.length-1]) lines.push(w); else lines[lines.length-1] = test; }
+    const shown = lines.slice(0, 3); shown.forEach((l, n) => ctx.fillText(l, 750, 84-(shown.length-1)*21+n*42)); ctx.textAlign = 'left';
+  }); subtitle.position.set(0, .24, .02);
   const modelAnchor = new T.Group(); modelAnchor.position.set(0, -.21, .12); winModel.userData.inner.add(modelAnchor);
   // Ventana 2: la ficha del tiempo con su línea temporal y controles
   const winCard = makeWindow(.68, .82); const ci = winCard.userData.inner;
@@ -543,7 +582,7 @@ function init3D(T){
   renderer.domElement.onpointerup = renderer.domElement.onpointercancel = () => { down = false; };
   async function startXR(mode){
     try {
-      audio.init(); $('splash').classList.add('hide');
+      audio.init(); unlockNarration(); $('splash').classList.add('hide');
       renderer.xr.setReferenceSpaceType('local'); xrSession = await navigator.xr.requestSession(mode, {optionalFeatures:['local-floor', 'hand-tracking']});
       await renderer.xr.setSession(xrSession); modelAnchor.add(world); world.scale.setScalar(.155/fit); world.position.set(0, 0, 0); grid.visible = false; needLayout = true;
       scene.background = mode === 'immersive-vr' ? new T.Color(0x091324) : null; renderer.setClearColor(0x091324, mode === 'immersive-vr' ? 1 : 0);
@@ -609,6 +648,7 @@ function init3D(T){
   // Vista previa de la composición de las gafas en escritorio (añadir ?vistaRV a la dirección)
   const preview = new URLSearchParams(location.search).has('vistaRV');
   if (preview) { modelAnchor.add(world); world.scale.setScalar(.155/fit); grid.visible = false; layoutWindows(true); exhibit.visible = true; camera.fov = 84; camera.updateProjectionMatrix(); }
-  sceneApi = {update, burst, blueprint, reset:() => { angle = plan ? 0 : .45; }}; update();
+  const caption = text => { subText = text; const d = subtitle.userData; d.draw(d.ctx, d.cv); d.tex.needsUpdate = true; };
+  sceneApi = {update, burst, blueprint, caption, reset:() => { angle = plan ? 0 : .45; }}; update();
   $('status').textContent = 'Visor 3D activo. Arrastra la maqueta para girarla. En Meta Quest abre esta página por HTTPS y selecciona RV o realidad mixta si está disponible.';
 }
