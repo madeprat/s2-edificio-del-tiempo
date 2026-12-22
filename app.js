@@ -684,7 +684,7 @@ function init3D(T){
     if (fixed) { headPos.set(0, 0, 0); headDir.set(0, 0, -1); } else { const xrCam = renderer.xr.getCamera(); xrCam.getWorldPosition(headPos); xrCam.getWorldDirection(headDir); }
     fwd.set(headDir.x, 0, headDir.z); if (fwd.lengthSq() < 1e-4) fwd.set(0, 0, -1); fwd.normalize(); right.set(-fwd.z, 0, fwd.x);
     env.position.copy(headPos); env.rotation.y = Math.atan2(-fwd.x, -fwd.z);
-    placeWindow(winModel, 1.4, -.05, -.2); placeWindow(winCard, 1.05, .78, -.14); placeWindow(winPhoto, 1.1, -.86, -.42);
+    placeWindow(winModel, 1.4, -.05, -.4); placeWindow(winCard, 1.05, .78, -.14); placeWindow(winPhoto, 1.1, -.86, -.42);
   }
   function update(){
     const c = chapters[index], m = moodOf(index);
