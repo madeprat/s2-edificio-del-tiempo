@@ -1,7 +1,7 @@
 // Configuración del edificio. Para crear otra experiencia, edita este archivo,
 // historia.js (hitos) y ficha.js (datos públicos). El motor (app.js) no se toca.
 export const site = {
-  version: 'v1.3',
+  version: 'v1.4',
   // Frase única de independencia (aparece una vez en la portada y en el pie).
   aviso: 'Proyecto independiente basado en fuentes públicas',
   avisoLargo: 'Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La maqueta y la ambientación de cada época son recreaciones libres.',
@@ -21,6 +21,9 @@ export const site = {
   presenta: 'Experiencias Patrimoniales Inmersivas',   // «… presenta»
   autor: 'Juan Antonio Pratdesaba',                   // «por …»
   derechos: {titular: 'Juan Antonio Pratdesaba Castro', anio: 2026},
+
+  // Código QR de la portada. Si cambia la dirección, ejecutar herramientas/generar_qr.py. url vacía = sin QR.
+  qr: {url: 'https://madeprat.github.io/s2-edificio-del-tiempo/', texto: 'Ábrela en tu móvil o en las gafas'},
 
   creditos: [
     ['Idea e investigación histórica', 'Juan Antonio Pratdesaba Castro'],

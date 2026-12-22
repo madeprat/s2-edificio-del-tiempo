@@ -10,6 +10,7 @@ Crear un repositorio nuevo a partir de este (convención: `EPI_nombreedificio_ci
 - `presenta`, `autor`, `derechos`: línea «… presenta», autoría y titular del copyright.
 - `marca`: sigla, nombre y lema de la cabecera. Usar la marca del cliente solo con su autorización.
 - `titulo`, `edificio`, `lugar`, `periodo`, `subtitulo`: textos de portada.
+- `qr`: dirección pública y texto del código QR de la portada (url vacía para ocultarlo). Tras cambiar la dirección: `pip install segno` y `python3 herramientas/generar_qr.py`.
 - `creditos`: lista de pares `[rol, persona]` que aparecen en la portada y el pie.
 - `expediente`: título, nota de fuentes y dirección para el enlace de OpenStreetMap (vacío para ocultarlo).
 - `plano`: líneas que se muestran en el «Modo plano» y aviso de que no es la planta real.

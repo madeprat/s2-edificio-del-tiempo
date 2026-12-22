@@ -1,6 +1,6 @@
 # La Centrifugadora · Experiencia patrimonial inmersiva
 
-> **Versión v1.3.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
+> **Versión v1.4.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
 
 Experiencia web independiente para Meta Quest y navegador convencional (WebXR + Three.js + hosting estático). No requiere APK, cuenta ni backend. La maqueta representa la volumetría exterior simplificada del edificio (cuatro naves paralelas a dos aguas con teja y lucernarios, fachada de ladrillo con pilastras y arcos rebajados, porche de entrada, patio y jardín); no representa la distribución interior.
 
@@ -20,7 +20,7 @@ El proyecto funciona como plantilla para otros edificios: el contenido vive en `
 
 1. Los archivos se alojan en la raíz de `main` (incluido `.nojekyll`).
 2. Settings → Pages → Build and deployment → Deploy from a branch → `main` / (root).
-3. URL publicada: https://madeprat.github.io/EPI_lacentrifugadora_valencia/
+3. URL publicada: https://madeprat.github.io/s2-edificio-del-tiempo/
 
 ## Uso en las gafas (Meta Quest)
 
@@ -50,6 +50,7 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - historia.js: ocho hitos, narración, cautelas y fuentes.
 - config.js: identidad, créditos y maqueta del edificio.
 - ficha.js: expediente de datos públicos.
+- assets/qr.svg y assets/qr.png: código QR con la dirección de la web (portada e impresión). Se regeneran con `herramientas/generar_qr.py`; hay que hacerlo si se renombra el repositorio, porque la dirección de GitHub Pages cambia.
 - assets/voz/: narración por hito (`1905.mp3` … `futuro.mp3`) y `tiempos.json` con el inicio de cada frase para los subtítulos. Voz sintética generada con Chatterbox Multilingual V3 (`herramientas/generar_voz_chatterbox.py`, admite voz de referencia); `herramientas/generar_voz.py` (Piper) queda como alternativa básica.
 - assets/img/: recreaciones de época optimizadas para web (una por hito). Los originales están en assets/image/.
 - app.js: motor común: maqueta low-poly, ambientación por época (luz, cámara, partículas, sonido generado con WebAudio), subtítulos, maqueta generada con geometrías, escena WebXR, controles, narración y visita guiada.
@@ -65,6 +66,10 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - Una versión personalizada para una empresa (marca, contenidos institucionales) debe acordarse con ella. La versión actual no incluye logotipos ni información interna.
 
 ## Registro de cambios
+
+### v1.4 · 2026-12-22
+- Código QR en la portada con la dirección publicada, configurable en `config.js` (`qr`), y script `herramientas/generar_qr.py` para regenerarlo.
+- Corregida la URL publicada en este README.
 
 ### v1.3 · 2026-12-17
 - Narración regenerada con Chatterbox Multilingual V3 (Resemble AI, MIT) para los ocho hitos, con marca de agua de audio generado por IA. Verificada por transcripción automática frase a frase (coincidencia del 92-98 % con el texto; las diferencias son de grafía: «S2» leído como «ese dos», números).

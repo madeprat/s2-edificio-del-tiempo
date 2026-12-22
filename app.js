@@ -233,6 +233,7 @@ $('reset').onclick = () => sceneApi?.reset();
 $('bd-label').onclick = openLightbox; $('lb-close').onclick = closeLightbox;
 $('lightbox').onclick = e => { if (e.target.id === 'lightbox') closeLightbox(); };
 $('sound').onclick = () => { audio.on = !audio.on; $('sound').textContent = 'Sonido: '+(audio.on ? 'sí' : 'no'); $('sound').setAttribute('aria-pressed', audio.on); if (audio.on) audio.init(); audio.level(); };
+if (site.qr?.url) { const q = $('splash-qr'), im = q.querySelector('img'); im.src = 'assets/qr.svg'; im.alt = 'Código QR para abrir '+site.qr.url; q.querySelector('figcaption').textContent = site.qr.texto; q.hidden = false; }
 function closeSplash(){ $('splash').classList.add('hide'); audio.init(); }
 $('start-guided').onclick = () => { unlockNarration(); closeSplash(); startGuide(); };
 $('start-free').onclick = () => { unlockNarration(); closeSplash(); setChapter(index); };

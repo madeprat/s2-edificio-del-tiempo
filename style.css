@@ -89,3 +89,11 @@ footer p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
 #lightbox small{color:#ffd27a;font-size:11px;letter-spacing:.5px}
 #lb-close{position:absolute;top:18px;right:18px;font-size:18px;padding:8px 13px}
 @media(max-width:750px){.bd-label{top:40px;right:12px}}
+/* v1.4 · Código QR en la carátula */
+#splash{overflow:auto}
+#splash-qr{position:absolute;right:32px;bottom:32px;margin:0;width:clamp(140px,12vw,200px);text-align:center;animation:rise 1.1s cubic-bezier(.2,.7,.2,1) 1.1s both}
+#splash-qr[hidden]{display:none}
+#splash-qr img{display:block;width:100%;height:auto;border-radius:10px;background:#fff}
+#splash-qr figcaption{margin-top:9px;font-size:12px;line-height:1.35;color:#c9d4e3}
+@media(max-width:1080px){#splash{align-content:safe center;gap:26px}#splash-qr{position:static;width:140px}}
+@media(max-height:560px) and (min-width:640px){#splash{grid-template-columns:auto auto;justify-content:center;gap:36px}#splash-qr{position:static;width:140px}#splash h1{font-size:clamp(40px,7vw,64px)}}
