@@ -561,16 +561,30 @@ function init3D(T){
   const lienzo = (w, h, draw) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d', {willReadFrequently:false}), w, h); return cv; };
   function envTex(cv){ const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; return t; }
   const envMat = (map, o = {}) => new T.MeshBasicMaterial({map, transparent:true, depthWrite:false, toneMapped:false, ...o});
-  const PR = 4.6, PANO = 2.5, PANO_MR = 1.25;
-  const panoGeo = (arc, r) => { const g = new T.CylinderGeometry(r, r, r*arc*9/16, 72, 1, true, Math.PI-arc/2, arc); g.scale(-1, 1, 1); return g; };
-  const geoRV = panoGeo(PANO, PR), geoMR = panoGeo(PANO_MR, 3.2);
-  // Bordes difuminados: funden la escena con la cúpula (RV) o con la habitación (realidad mixta)
-  const alfa = new T.CanvasTexture(lienzo(512, 288, (x, w, h) => {
-    const d = x.createImageData(w, h), s = (v, m) => { const k = Math.min(1, Math.min(v, 1-v)/m); return k*k*(3-2*k); };
-    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = (j*w+i)*4, v = 255*s(i/(w-1), .16)*s(j/(h-1), .2); d.data[p] = d.data[p+1] = d.data[p+2] = v; d.data[p+3] = 255; }
-    x.putImageData(d, 0, 0);
-  }));
-  const pano = new T.Mesh(geoRV, envMat(null, {opacity:0, alphaMap:alfa})); pano.renderOrder = -3; env.add(pano);
+  const PANO = 2.5, PANO_MR = 1.3;
+  /* Escena con relieve: cada punto de la malla se aleja o acerca sobre su propia línea de visión según el mapa de
+     profundidad (blanco = cerca). De frente se ve igual que el vídeo; con los dos ojos y al mover la cabeza, hay volumen.
+     Los vídeos «-3d» llevan la imagen en los dos tercios superiores y la profundidad en el tercio inferior. */
+  const gris = new T.DataTexture(new Uint8Array([70, 70, 70, 255]), 1, 1); gris.needsUpdate = true;
+  const U = {map:{value:gris}, prof:{value:gris}, junto:{value:0}, arco:{value:PANO}, cerca:{value:2.7}, lejos:{value:16}, k:{value:0}, brillo:{value:.92}, borde:{value:new T.Color()}, t:{value:0}};
+  const pano = new T.Mesh(new T.PlaneGeometry(1, 1, 320, 180), new T.ShaderMaterial({uniforms:U, transparent:true, side:T.DoubleSide,
+    vertexShader:`uniform sampler2D prof; uniform float junto, arco, cerca, lejos, k; varying vec2 vUv;
+      void main(){ vUv = uv; vec2 p = mix(uv, vec2(uv.x, clamp(uv.y, .006, .994)/3.), junto);
+        float d = texture2D(prof, p).r, r = 1./mix(1./lejos, 1./cerca, d); r = mix(5., r, smoothstep(.15, 1., k));
+        float a = (uv.x-.5)*arco; vec3 q = vec3(sin(a), (uv.y-.5)*arco*.5625, -cos(a))*r;
+        gl_Position = projectionMatrix*modelViewMatrix*vec4(q, 1.); }`,
+    fragmentShader:`uniform sampler2D map; uniform float junto, k, brillo, t; uniform vec3 borde; varying vec2 vUv;
+      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7)))*43758.5453); }
+      float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(h(i), h(i+vec2(1, 0)), f.x), mix(h(i+vec2(0, 1)), h(i+vec2(1, 1)), f.x), f.y); }
+      void main(){ vec2 p = mix(vUv, vec2(vUv.x, (1.+2.*clamp(vUv.y, .003, .997))/3.), junto);
+        vec3 c = pow(texture2D(map, p).rgb, vec3(2.2))*brillo;
+        vec2 e = smoothstep(vec2(0.), vec2(.15, .19), min(vUv, 1.-vUv));
+        float q = length((vUv-.5)*vec2(1.5, 1.))+.13*n(vUv*vec2(16., 9.)+t*.4)+.05*n(vUv*vec2(60., 34.)), f = k*1.2-q;
+        float a = e.x*e.y*smoothstep(0., .05, f); if (a < .015) discard;
+        c += borde*(1.-smoothstep(0., .13, f))*2.2*step(k, .999);
+        gl_FragColor = vec4(c, a);
+        #include <colorspace_fragment>
+      }`})); pano.renderOrder = -3; pano.frustumCulled = false; env.add(pano);
   const domeGeo = new T.SphereGeometry(20, 48, 32); domeGeo.scale(-1, 1, 1); domeGeo.rotateY(-Math.PI/2);
   const dome = new T.Mesh(domeGeo, envMat(null, {opacity:0})); dome.renderOrder = -4; env.add(dome);
   const suelo = new T.Mesh(new T.CircleGeometry(4.4, 64), envMat(envTex(lienzo(512, 512, (x, w) => { const g = x.createRadialGradient(w/2, w/2, 0, w/2, w/2, w/2); g.addColorStop(0, 'rgba(120,140,168,.6)'); g.addColorStop(.55, 'rgba(40,54,76,.45)'); g.addColorStop(1, 'rgba(10,18,32,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); x.strokeStyle = 'rgba(220,232,250,.16)'; x.lineWidth = 2; for (const r of [60, 120, 180]) { x.beginPath(); x.arc(w/2, w/2, r, 0, 7); x.stroke(); } }))));
@@ -609,40 +623,47 @@ function init3D(T){
 
   // Escenas: imagen fija y, cuando está listo, el vídeo en bucle (empieza en el mismo fotograma)
   const escenas = {}; let actual = null;
+  const cruda = t => { t.colorSpace = T.NoColorSpace; t.generateMipmaps = false; t.minFilter = T.LinearFilter; return t; };   // el color se convierte en el sombreador
   function escena(c){
     if (!c?.imagen) return null; if (escenas[c.year]) return escenas[c.year];
-    const e = escenas[c.year] = {tex:null, dome:null, video:null, vtex:null, t:-1}, im = new Image();
+    const e = escenas[c.year] = {tex:null, prof:gris, dome:null, video:null, vtex:null, junto:c.video3d ? 1 : 0, t:-1, listo:false}, im = new Image();
+    const prof = c.profundidad && new Image(), fin = () => { if (im.complete && im.naturalWidth && (!prof || prof.complete)) e.listo = true; };
+    if (prof) { prof.onload = () => { e.prof = cruda(new T.CanvasTexture(prof)); fin(); }; prof.onerror = fin; prof.src = c.profundidad; }
     im.onload = () => {
-      e.tex = envTex(im);
+      e.tex = cruda(new T.CanvasTexture(im));
       // Cúpula: la propia escena reflejada y muy desenfocada hacia los lados y la espalda
       const mini = lienzo(64, 32, (x, w, h) => { const a = w*PANO/(2*Math.PI), alto = h*.42, y0 = (h-alto)/2;
         for (const k of [0, -1, 1, -2, 2]) { x.save(); x.translate(w/2+k*a, 0); if (k%2) x.scale(-1, 1); x.drawImage(im, 0, 0, im.width, im.height*.12, -a/2, 0, a+.5, y0+1); x.drawImage(im, 0, im.height*.88, im.width, im.height*.12, -a/2, h-y0-1, a+.5, y0+1); x.drawImage(im, -a/2, y0, a+.5, alto); x.restore(); } });
-      e.dome = envTex(lienzo(512, 256, (x, w, h) => { x.imageSmoothingQuality = 'high'; x.filter = 'blur(14px)'; for (const dx of [-w, 0, w]) x.drawImage(mini, dx, -10, w, h+20); }));
+      e.dome = envTex(lienzo(512, 256, (x, w, h) => { x.imageSmoothingQuality = 'high'; x.filter = 'blur(14px)'; for (const dx of [-w, 0, w]) x.drawImage(mini, dx, -10, w, h+20); })); fin();
     }; im.src = c.imagen;
-    if (c.video) { const v = e.video = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'auto'; v.src = c.video; }
+    const src = c.video3d || c.video;
+    if (src) { const v = e.video = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'auto'; v.src = src; }
     return e;
   }
   function pararEscenas(){ for (const e of Object.values(escenas)) e.video?.pause(); }
+  let panoK = 0;
   function updateEnv(dt){
-    if (!env.visible) return; const c = chapters[index], k = dt*1.4, want = c.globo ? null : escena(c), pm = pano.material, dm = dome.material;
+    if (!env.visible) return; const c = chapters[index], want = c.globo ? null : escena(c), dm = dome.material;
     escena(chapters[index+1]); if (capGlobo && index >= chapters.indexOf(capGlobo)-1) crearGlobo();   // precarga de la siguiente
+    U.t.value = clock; U.borde.value.set(c.color);
     if (want !== actual) {
-      pm.opacity = Math.max(0, pm.opacity-k); dm.opacity = Math.max(0, dm.opacity-k);
-      if (pm.opacity === 0 && dm.opacity === 0 && (!want || want.tex)) {
+      panoK = Math.max(0, panoK-dt*1.5);
+      if (panoK === 0 && (!want || want.listo)) {
         actual?.video?.pause(); actual = want;
-        if (want) { pm.map = want.vtex || want.tex; dm.map = want.dome; pm.needsUpdate = dm.needsUpdate = true; if (!reduceMotion) want.video?.play().catch(() => {}); }
+        if (want) { U.map.value = want.tex; U.prof.value = want.prof; U.junto.value = 0; dm.map = want.dome; dm.needsUpdate = true; if (!reduceMotion) want.video?.play().catch(() => {}); }
       }
     } else if (want) {
-      pm.opacity = Math.min(1, pm.opacity+k); dm.opacity = mixta ? 0 : Math.min(1, dm.opacity+k); const v = want.video;
+      panoK = Math.min(1, panoK+dt*(reduceMotion ? 2 : .55)); const v = want.video;
       if (v && !v.paused && v.readyState >= 2) {
-        if (!want.vtex) { want.vtex = new T.VideoTexture(v); want.vtex.colorSpace = T.SRGBColorSpace; }
-        if (pm.map !== want.vtex) { pm.map = want.vtex; pm.needsUpdate = true; }
+        if (!want.vtex) want.vtex = cruda(new T.VideoTexture(v));
+        if (U.map.value !== want.vtex) { U.map.value = want.vtex; U.junto.value = want.junto; if (want.junto) U.prof.value = want.vtex; }
         // En sesión inmersiva el aviso de fotograma del navegador puede no llegar: se refresca a mano
         if (v.currentTime !== want.t) { want.t = v.currentTime; want.vtex.needsUpdate = true; }
       }
     }
-    pm.color.setScalar(.82); dm.color.setScalar(.42); suelo.material.color.copy(liveC.sky);
-    pano.visible = pm.opacity > 0; dome.visible = dm.opacity > 0; suelo.visible = !mixta;
+    U.k.value = 1-Math.pow(1-panoK, 1.7); dm.opacity = mixta ? 0 : panoK;
+    dm.color.setScalar(.42); suelo.material.color.copy(liveC.sky);
+    pano.visible = panoK > 0; dome.visible = dm.opacity > 0; suelo.visible = !mixta;
     globeK = T.MathUtils.clamp(globeK+(c.globo && !actual ? dt*.7 : -dt*1.4), 0, 1); globe.visible = globeK > 0 && globeReady;
     stars.material.opacity = mixta ? 0 : globeK; stars.visible = !mixta && globeK > 0;
     if (globe.visible) {
@@ -651,7 +672,7 @@ function init3D(T){
       for (const {p, curva, f} of viajes) curva.getPoint((clock*.16+f)%1, p.position);
     }
   }
-  function modoEntorno(mode){ dustMat.size = polvo*.16; mixta = mode === 'immersive-ar'; pano.geometry = mixta ? geoMR : geoRV; pano.position.y = mixta ? .35 : .3; env.visible = true; }
+  function modoEntorno(mode){ dustMat.size = polvo*.16; mixta = mode === 'immersive-ar'; U.arco.value = mixta ? PANO_MR : PANO; U.cerca.value = mixta ? 2.5 : 2.7; U.lejos.value = mixta ? 9 : 16; pano.position.y = mixta ? .35 : .3; actual = null; panoK = 0; env.visible = true; }
 
   // Coloca las ventanas en arco frente a la persona, mirándola
   const headPos = new T.Vector3(), headDir = new T.Vector3(), fwd = new T.Vector3(), right = new T.Vector3();
