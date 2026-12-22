@@ -1,6 +1,6 @@
 # La Centrifugadora · Experiencia patrimonial inmersiva
 
-> **Versión v1.6.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
+> **Versión v1.7.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
 
 Experiencia web independiente para Meta Quest y navegador convencional (WebXR + Three.js + hosting estático). No requiere APK, cuenta ni backend. La maqueta representa la volumetría exterior simplificada del edificio (cuatro naves paralelas a dos aguas con teja y lucernarios, fachada de ladrillo con pilastras y arcos rebajados, porche de entrada, patio y jardín); no representa la distribución interior.
 
@@ -24,7 +24,7 @@ El proyecto funciona como plantilla para otros edificios: el contenido vive en `
 
 ## Uso en las gafas (Meta Quest)
 
-En Meta Quest Browser, abrir la URL y pulsar en la portada «Entrar en realidad mixta» (immersive-ar) o «Entrar en realidad virtual» (immersive-vr). Mirar al frente al entrar: la escena se compone alrededor de la persona y empieza la visita guiada («Relato» la detiene). En realidad virtual, la recreación de cada época envuelve a la persona.
+En Meta Quest Browser, abrir la URL y pulsar en la portada «Entrar en realidad mixta» (immersive-ar) o «Entrar en realidad virtual» (immersive-vr). Mirar al frente al entrar: la escena se compone alrededor de la persona y empieza la visita guiada («Relato» la detiene). En realidad virtual, la escena de cada época envuelve a la persona; en realidad mixta aparece como una ventana curva sobre la habitación. El último hito muestra un globo terráqueo 3D con conexiones que parten de Valencia.
 
 - **Tres ventanas flotantes independientes**, orientadas hacia quien mira:
   - en el centro, la **maqueta girando** dentro de su propia ventana de cristal, con su título;
@@ -35,9 +35,9 @@ En Meta Quest Browser, abrir la URL y pulsar en la portada «Entrar en realidad 
 - **Botones**: Anterior, Siguiente, Relato, Recolocar (vuelve a colocar las ventanas frente a la mirada actual) y Salir.
 - La interacción con manos depende del soporte del navegador; no se implementa reconocimiento de gestos propio.
 
-**Sonido**: el ambiente es un piano suave y espaciado, sin tonos continuos ni efectos electrónicos, que baja de volumen durante el relato. Se quita con `musica: false` en `config.js`. La narración se activa con «Relato» o con la visita guiada.
+**Sonido**: la música es la pista «De la fuerza a los datos» en bucle, que baja de volumen durante el relato. En `config.js`, `musica` admite la ruta de otra pista, `'piano'` (piano generado por la web) o `false`. La narración se activa con «Relato» o con la visita guiada.
 
-**Vista previa en escritorio**: añadir `?vistaRV` a la dirección para ver la composición de las gafas en el navegador.
+**Vista previa en escritorio**: añadir `?vistaRV` (o `?vistaRV=mr` para realidad mixta) a la dirección para ver la composición de las gafas en el navegador.
 
 En escritorio se puede arrastrar la maqueta y el control temporal.
 
@@ -52,11 +52,12 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - ficha.js: expediente de datos públicos.
 - assets/qr.svg y assets/qr.png: código QR con la dirección de la web (portada e impresión). Se regeneran con `herramientas/generar_qr.py`; hay que hacerlo si se renombra el repositorio, porque la dirección de GitHub Pages cambia.
 - assets/voz/: narración por hito (`1905.mp3` … `futuro.mp3`) y `tiempos.json` con el inicio de cada frase para los subtítulos. Voz sintética generada con Chatterbox Multilingual V3 (`herramientas/generar_voz_chatterbox.py`, admite voz de referencia); `herramientas/generar_voz.py` (Piper) queda como alternativa básica.
+- assets/video/: escenas en bucle de 1921, 1936, 1957 y 2024 optimizadas para web. assets/audio/: música.
 - assets/img/: recreaciones de época optimizadas para web (una por hito). Los originales están en assets/image/.
 - app.js: motor común: maqueta low-poly, ambientación por época (luz, cámara, partículas, piano de ambiente generado con WebAudio), subtítulos, maqueta generada con geometrías, escena WebXR, controles, narración y visita guiada.
 
 ## Validación pendiente
-- Probar en Quest 3 el piano de ambiente y la narración grabada con subtítulos en las gafas.
+- Probar en Quest 3 las escenas en vídeo, el globo y la música y la narración grabada con subtítulos en las gafas.
 - Valorar una voz grabada o con el timbre de Juan Antonio (con su consentimiento) en lugar de la voz por defecto de Chatterbox (ver PLANTILLA.md).
 - Confirmar el origen y los derechos de `assets/image/fachada1.jpg` y `assets/image/imagen_edificio_erhabilitado.jpg` antes de mostrarlas en la experiencia (hoy solo se usan como referencia del modelado).
 - Probar físicamente en Quest 3 con navegador actualizado: permisos XR, passthrough, puntero y arrastre, voz, legibilidad y rendimiento.
@@ -66,6 +67,14 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - Una versión personalizada para una empresa (marca, contenidos institucionales) debe acordarse con ella. La versión actual no incluye logotipos ni información interna.
 
 ## Registro de cambios
+
+### v1.7 · 2026-12-22
+- Escenas en movimiento: 1921 (sala de máquinas), 1936 (tranvía en el Grao) y 1957 (tras la riada) sustituyen a las imágenes fijas.
+- Hitos que no tenían imagen: vista aérea del edificio rehabilitado (2019), Tierra conectada (2024) y globo terráqueo 3D con conexiones desde Valencia (FUTURO).
+- Realidad virtual: la escena ocupa más campo de visión y su color se prolonga alrededor de la persona. Realidad mixta: ventana curva al pasado sobre la habitación real.
+- La vitrina de imagen pasa a ser una cartela pequeña con el pie y el aviso de recreación, para no tapar la escena.
+- Música: pista «De la fuerza a los datos» en bucle.
+- Corregido en las gafas: polvo demasiado grande sobre la maqueta y botones de la ficha que se veían apagados.
 
 ### v1.6 · 2026-12-22
 - Sonido: eliminados el fondo de tonos continuos (sonaba a zumbido eléctrico), el efecto de transición y las gotas sintéticas de 1957. En su lugar, piano suave con silencios, en tonalidad menor en 1936 y 1957.

@@ -75,7 +75,8 @@ footer p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
 /* v1.1 · Recreaciones de época */
 #view{z-index:1}
 .backdrop{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
-.backdrop img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;opacity:0;transition:opacity 1.6s ease;filter:brightness(.4) saturate(.8)}
+.backdrop img,.backdrop video{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;opacity:0;transition:opacity 1.6s ease;filter:brightness(.4) saturate(.8)}
+.backdrop video.on{opacity:1}
 .backdrop img.on{opacity:1;animation:kenburns 26s ease-in-out infinite alternate}
 .backdrop::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,#0a142455 0%,#0a1424e6 78%)}
 @keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.08) translate(-2%,-1.5%)}}

@@ -23,9 +23,10 @@ export const PRESETS = {
 const PRESET_ORDER = Object.keys(PRESETS);
 const moodOf = i => PRESETS[chapters[i]?.mood] || PRESETS[PRESET_ORDER[Math.round(i/Math.max(1, chapters.length-1)*(PRESET_ORDER.length-1))]];
 
-/* ---------- Música de ambiente (WebAudio, sin archivos) ----------
+/* ---------- Música de ambiente ----------
+   «musica» en config.js: ruta de una pista en bucle, 'piano' (generado aquí) o false (solo narración).
    Piano suave y espaciado, con silencios entre notas: sin tonos continuos, zumbidos ni efectos electrónicos.
-   Se desactiva con «musica: false» en config.js (la narración sigue sonando). */
+*/
 const ACORDES = {mayor:[[0, 7, 12, 16], [-3, 4, 9, 12], [5, 9, 12, 17], [-5, 2, 7, 11]], menor:[[0, 7, 12, 15], [-4, 3, 8, 12], [3, 7, 10, 15], [-2, 5, 10, 14]]};
 const PATRON = [0, 1, 2, 3, null, 2, 1, null], PULSO = .66;
 const audio = {
@@ -41,8 +42,19 @@ const audio = {
     const n = Math.round(ctx.sampleRate*2), ir = ctx.createBuffer(2, n, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let y = 0; for (let k = 0; k < n; k++) { y += ((Math.random()*2-1)-y)*.25; d[k] = y*Math.exp(-3.2*k/ctx.sampleRate)*Math.min(1, k/400); } }
     const sala = ctx.createConvolver(); sala.buffer = ir; const wet = ctx.createGain(); wet.gain.value = .3; this.filter.connect(sala); sala.connect(wet); wet.connect(this.master);
-    this.proximo = ctx.currentTime+.8; setInterval(() => this.tocar(), 200);
+    this.proximo = ctx.currentTime+.8;
+    if (typeof site.musica === 'string' && site.musica !== 'piano') this.pista(site.musica); else this.piano();
     this.mood(index); this.level();
+  },
+  piano(){ this.conPiano = true; setInterval(() => this.tocar(), 200); },
+  // Pista grabada en bucle exacto; se recortan los graves que los altavoces de las gafas no reproducen
+  async pista(url){
+    try {
+      const buf = await this.ctx.decodeAudioData(await (await fetch(url)).arrayBuffer()), s = this.ctx.createBufferSource();
+      const hp = this.ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 70;
+      s.buffer = buf; s.loop = true; const dur = Math.floor(buf.duration), ini = Math.min(.025, buf.duration-dur); s.loopStart = ini; s.loopEnd = ini+dur;
+      s.connect(hp); hp.connect(this.master); s.start(0, ini);
+    } catch { this.piano(); }
   },
   level(){ if (!this.ctx) return; this.master.gain.setTargetAtTime(!this.on ? 0 : this.duck ? .16 : .5, this.ctx.currentTime, .6); },
   setDuck(v){ this.duck = v; this.level(); },
@@ -72,7 +84,7 @@ const audio = {
   },
   // Cambio de época: acorde arpegiado en la nueva tonalidad
   whoosh(i){
-    if (!this.ctx || !this.on) return; const t = this.ctx.currentTime+.05;
+    if (!this.ctx || !this.on || !this.conPiano) return; const t = this.ctx.currentTime+.05;
     this.acorde(i, 0).forEach((st, k) => this.nota(this.tonica(i)*2**(st/12), t+k*.11, .24)); this.paso = PATRON.length; this.proximo = t+2.4;
   }
 };
@@ -160,17 +172,20 @@ function animateYear(from, to){
 function replay(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
 /* ---------- Recreaciones de época (imágenes generadas con IA, siempre etiquetadas) ---------- */
-let bdFront = 'bd-a';
+let bdFront = 'bd-a', enGafas = false;   // enGafas: sesión inmersiva activa (el vídeo lo pinta la escena 3D)
 function setBackdrop(c){
-  const label = $('bd-label');
+  const label = $('bd-label'), v = $('bd-v'); v.classList.remove('on');
+  if (!c.video || reduceMotion) v.pause();
   if (!c.imagen) { for (const id of ['bd-a', 'bd-b']) $(id).classList.remove('on'); label.hidden = true; return; }
   const next = bdFront === 'bd-a' ? 'bd-b' : 'bd-a', img = $(next);
   img.onload = () => { img.classList.add('on'); $(bdFront).classList.remove('on'); bdFront = next; };
   img.src = c.imagen; label.hidden = false;
+  if (c.video && !reduceMotion && !enGafas) { v.onplaying = () => { if (chapters[index] === c) v.classList.add('on'); }; v.src = c.video; v.play().catch(() => {}); }
 }
+const avisoDe = c => c.imagenAviso || site.avisoIA;
 function openLightbox(){
   const c = chapters[index]; if (!c.imagen) return;
-  $('lb-img').src = c.imagen; $('lb-img').alt = c.imagenPie; $('lb-cap').textContent = c.year+' · '+c.imagenPie; $('lb-ia').textContent = site.avisoIA;
+  $('lb-img').src = c.imagen; $('lb-img').alt = c.imagenPie; $('lb-cap').textContent = c.year+' · '+c.imagenPie; $('lb-ia').textContent = avisoDe(c);
   $('lightbox').hidden = false; $('lb-close').focus();
 }
 function closeLightbox(){ $('lightbox').hidden = true; $('bd-label').focus(); }
@@ -457,7 +472,7 @@ function init3D(T){
   function panel(parent, w, h, px, py, fn, draw){
     const cv = document.createElement('canvas'); cv.width = px; cv.height = py; const ctx = cv.getContext('2d'); const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
     const p = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({map:tex, transparent:true, side:T.DoubleSide, depthWrite:false}));
-    p.userData = {cv, ctx, tex, fn, draw}; parent.add(p); if (fn) clickables.push(p); if (draw) { draw(ctx, cv); tex.needsUpdate = true; } return p;
+    p.userData = {cv, ctx, tex, fn, draw}; p.renderOrder = draw === glassPlate ? 1 : 2; parent.add(p); if (fn) clickables.push(p); if (draw) { draw(ctx, cv); tex.needsUpdate = true; } return p;
   }
   function textWrap(ctx, str, x, y, max, line){ let row = ''; for (const word of str.split(' ')) { const test = row ? row+' '+word : word; if (ctx.measureText(test).width > max && row) { ctx.fillText(row, x, y); row = word; y += line; } else row = test; } ctx.fillText(row, x, y); return y+line; }
   function base(ctx, cv){ ctx.clearRect(0, 0, cv.width, cv.height); ctx.fillStyle = '#101e30'; ctx.beginPath(); ctx.roundRect(2, 2, cv.width-4, cv.height-4, 22); ctx.fill(); ctx.strokeStyle = '#52627b'; ctx.lineWidth = 3; ctx.stroke(); }
@@ -475,8 +490,8 @@ function init3D(T){
     handle.position.set(0, -h/2-.04, 0); handle.userData.win = win; handle.userData.grab = true; grabbables.push(handle); win.userData.handle = handle;
     return win;
   }
-  // Ventana 1: la maqueta girando
-  const winModel = makeWindow(1.15, .85);
+  // Ventana 1: la maqueta girando (cristal más ligero para no tapar la escena)
+  const winModel = makeWindow(1.15, .85); winModel.userData.inner.children[0].material.opacity = .45;
   const titleTab = panel(winModel.userData.inner, .62, .075, 1200, 145, null, (ctx, cv) => {
     ctx.clearRect(0, 0, cv.width, cv.height); ctx.textAlign = 'center';
     ctx.fillStyle = '#f4f6fb'; ctx.font = 'bold 52px sans-serif'; ctx.fillText(site.titulo.join(' ').replace(/\.$/, ''), 600, 62);
@@ -514,45 +529,113 @@ function init3D(T){
   button('Relato', 2, () => { audio.init(); if ($('voice').textContent === 'Detener relato') stopGuide(); else narrate(); });
   button('Recolocar', 3, () => { needLayout = true; }); button('Salir', 4, () => xrSession?.end());
 
-  // Ventana 3: vitrina con la recreación de época del hito (si la tiene)
-  const winPhoto = makeWindow(.82, .58), photoCache = {};
-  const photoOf = src => { if (!photoCache[src]) { const im = new Image(); im.onload = () => { const d = photo.userData; d.draw(d.ctx, d.cv); d.tex.needsUpdate = true; }; im.src = src; photoCache[src] = im; } return photoCache[src]; };
-  const photo = panel(winPhoto.userData.inner, .78, .54, 1280, 886, null, (ctx, cv) => {
-    base(ctx, cv); const c = chapters[index]; if (!c.imagen) return; const im = photoOf(c.imagen);
-    if (im.complete && im.naturalWidth) {
-      const bw = 1248, bh = 702, k = Math.max(bw/im.naturalWidth, bh/im.naturalHeight), sw = bw/k, sh = bh/k;
-      ctx.save(); ctx.beginPath(); ctx.roundRect(16, 16, bw, bh, 16); ctx.clip();
-      ctx.drawImage(im, (im.naturalWidth-sw)/2, (im.naturalHeight-sh)/2, sw, sh, 16, 16, bw, bh); ctx.restore();
-    }
-    ctx.fillStyle = '#e2eaf5'; ctx.font = '30px sans-serif'; textWrap(ctx, c.year+' · '+c.imagenPie, 30, 770, 1220, 38);
-    ctx.fillStyle = '#ffd27a'; ctx.font = 'bold 24px sans-serif'; ctx.fillText(site.avisoIA, 30, 860);
+  // Ventana 3: cartela con el pie y el aviso de la escena que rodea a la persona
+  const winPhoto = makeWindow(.6, .17);
+  const photo = panel(winPhoto.userData.inner, .57, .14, 1140, 280, null, (ctx, cv) => {
+    base(ctx, cv); const c = chapters[index]; if (!c.imagen) return;
+    ctx.fillStyle = '#e2eaf5'; ctx.font = '38px sans-serif'; textWrap(ctx, c.year+' · '+c.imagenPie, 40, 74, 1060, 50);
+    ctx.fillStyle = '#ffd27a'; ctx.font = 'bold 27px sans-serif'; textWrap(ctx, avisoDe(c), 40, 196, 1060, 36);
   });
 
-  // Entorno envolvente (solo RV): cielo, suelo y panorama curvo con la recreación de la época
-  const env = new T.Group(); env.visible = false; scene.add(env);
-  function envTex(w, h, draw){ const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h); const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; return t; }
+  /* ---------- Entorno envolvente ----------
+     RV: la escena de la época ocupa el campo de visión y su color se prolonga alrededor (cúpula y suelo).
+     Realidad mixta: una ventana curva al pasado sobre la habitación real. */
+  const polvo = dustMat.size;   // en las gafas la maqueta es pequeña: el polvo se reduce con ella
+  const env = new T.Group(); env.visible = false; scene.add(env); let mixta = false;
+  const lienzo = (w, h, draw) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d', {willReadFrequently:false}), w, h); return cv; };
+  function envTex(cv){ const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; return t; }
   const envMat = (map, o = {}) => new T.MeshBasicMaterial({map, transparent:true, depthWrite:false, toneMapped:false, ...o});
-  const dome = new T.Mesh(new T.SphereGeometry(20, 32, 24), envMat(envTex(16, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0b1220'); g.addColorStop(.32, '#33425a'); g.addColorStop(.5, '#a9b4c4'); g.addColorStop(.56, '#2b3648'); g.addColorStop(1, '#0a101c'); x.fillStyle = g; x.fillRect(0, 0, w, h); }), {side:T.BackSide}));
-  dome.renderOrder = -4; env.add(dome);
-  const PANO = 2.3, PR = 4.6, panoGeo = new T.CylinderGeometry(PR, PR, PR*PANO*9/16, 64, 1, true, Math.PI-PANO/2, PANO); panoGeo.scale(-1, 1, 1);
-  const pano = new T.Mesh(panoGeo, envMat(null, {opacity:0})); pano.renderOrder = -3; pano.position.y = .35; env.add(pano);
-  const suelo = new T.Mesh(new T.CircleGeometry(4.4, 64), envMat(envTex(512, 512, (x, w) => { const g = x.createRadialGradient(w/2, w/2, 0, w/2, w/2, w/2); g.addColorStop(0, 'rgba(120,140,168,.75)'); g.addColorStop(.55, 'rgba(40,54,76,.6)'); g.addColorStop(1, 'rgba(10,18,32,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); x.strokeStyle = 'rgba(220,232,250,.16)'; x.lineWidth = 2; for (const r of [60, 120, 180]) { x.beginPath(); x.arc(w/2, w/2, r, 0, 7); x.stroke(); } })));
+  const PR = 4.6, PANO = 2.5, PANO_MR = 1.25;
+  const panoGeo = (arc, r) => { const g = new T.CylinderGeometry(r, r, r*arc*9/16, 72, 1, true, Math.PI-arc/2, arc); g.scale(-1, 1, 1); return g; };
+  const geoRV = panoGeo(PANO, PR), geoMR = panoGeo(PANO_MR, 3.2);
+  // Bordes difuminados: funden la escena con la cúpula (RV) o con la habitación (realidad mixta)
+  const alfa = new T.CanvasTexture(lienzo(512, 288, (x, w, h) => {
+    const d = x.createImageData(w, h), s = (v, m) => { const k = Math.min(1, Math.min(v, 1-v)/m); return k*k*(3-2*k); };
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = (j*w+i)*4, v = 255*s(i/(w-1), .16)*s(j/(h-1), .2); d.data[p] = d.data[p+1] = d.data[p+2] = v; d.data[p+3] = 255; }
+    x.putImageData(d, 0, 0);
+  }));
+  const pano = new T.Mesh(geoRV, envMat(null, {opacity:0, alphaMap:alfa})); pano.renderOrder = -3; env.add(pano);
+  const domeGeo = new T.SphereGeometry(20, 48, 32); domeGeo.scale(-1, 1, 1); domeGeo.rotateY(-Math.PI/2);
+  const dome = new T.Mesh(domeGeo, envMat(null, {opacity:0})); dome.renderOrder = -4; env.add(dome);
+  const suelo = new T.Mesh(new T.CircleGeometry(4.4, 64), envMat(envTex(lienzo(512, 512, (x, w) => { const g = x.createRadialGradient(w/2, w/2, 0, w/2, w/2, w/2); g.addColorStop(0, 'rgba(120,140,168,.6)'); g.addColorStop(.55, 'rgba(40,54,76,.45)'); g.addColorStop(1, 'rgba(10,18,32,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); x.strokeStyle = 'rgba(220,232,250,.16)'; x.lineWidth = 2; for (const r of [60, 120, 180]) { x.beginPath(); x.arc(w/2, w/2, r, 0, 7); x.stroke(); } }))));
   suelo.rotation.x = -Math.PI/2; suelo.position.y = -1.55; suelo.renderOrder = -2; env.add(suelo);
-  const panoCache = {}; let panoSrc = '';
-  function panoTex(src){
-    if (panoCache[src]) return panoCache[src]; const e = panoCache[src] = {tex:null}, im = new Image();
-    im.onload = () => { e.tex = envTex(1600, 900, (x, w, h) => {
-      x.drawImage(im, 0, 0, w, h); x.globalCompositeOperation = 'destination-in';
-      for (const [x1, y1, m] of [[w, 0, .16], [0, h, .2]]) { const g = x.createLinearGradient(0, 0, x1, y1); g.addColorStop(0, 'transparent'); g.addColorStop(m, '#000'); g.addColorStop(1-m, '#000'); g.addColorStop(1, 'transparent'); x.fillStyle = g; x.fillRect(0, 0, w, h); }
-    }); }; im.src = src; return e;
+  // Estrellas del último hito
+  const sp = new Float32Array(900*3); for (let i = 0; i < 900; i++) { const a = Math.random()*Math.PI*2, y = Math.random()*1.7-.7, r = Math.sqrt(Math.max(0, 1-y*y)); sp.set([Math.cos(a)*r*18, y*18, Math.sin(a)*r*18], i*3); }
+  const starGeo = new T.BufferGeometry(); starGeo.setAttribute('position', new T.BufferAttribute(sp, 3));
+  const stars = new T.Points(starGeo, new T.PointsMaterial({map:glowTex, color:0xdfe8ff, size:.16, transparent:true, opacity:0, depthWrite:false})); stars.renderOrder = -3; env.add(stars);
+
+  // Globo terráqueo 3D (hitos con campo «globo»): mapa, atmósfera y conexiones que parten del punto indicado
+  const globe = new T.Group(), giro = new T.Group(); globe.add(giro); globe.visible = false; env.add(globe);
+  const luz = new T.Vector3(.55, .5, .75).normalize(); let globeK = 0, globeReady = false; const viajes = [];
+  const capGlobo = chapters.find(c => c.globo);
+  const enGlobo = (u, v, r = 1) => new T.Vector3(-Math.cos(2*Math.PI*u)*Math.sin(Math.PI*v), Math.cos(Math.PI*v), Math.sin(2*Math.PI*u)*Math.sin(Math.PI*v)).multiplyScalar(r);
+  function crearGlobo(){
+    if (globeReady || !capGlobo) return; globeReady = true;
+    const {mapa, punto} = capGlobo.globo, map = new T.TextureLoader().load(mapa); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8;
+    const vs = 'varying vec2 vUv; varying vec3 vN; varying vec3 vW; void main(){ vUv = uv; vN = normalize(mat3(modelMatrix)*normal); vec4 w = modelMatrix*vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }';
+    const tierra = new T.Mesh(new T.SphereGeometry(1, 96, 64), new T.ShaderMaterial({uniforms:{map:{value:map}, luz:{value:luz}}, vertexShader:vs,
+      fragmentShader:'uniform sampler2D map; uniform vec3 luz; varying vec2 vUv; varying vec3 vN; varying vec3 vW; void main(){ vec3 n = normalize(vN), v = normalize(cameraPosition-vW); float l = clamp(dot(n, luz)*1.1+.12, .05, 1.); float f = pow(1.-max(dot(n, v), 0.), 3.); gl_FragColor = vec4(texture2D(map, vUv).rgb*l+vec3(.12, .4, 1.)*f*.8, 1.);\n#include <colorspace_fragment>\n}'}));
+    giro.add(tierra);
+    const aire = new T.Mesh(new T.SphereGeometry(1.12, 64, 48), new T.ShaderMaterial({transparent:true, depthWrite:false, side:T.BackSide, vertexShader:vs,
+      fragmentShader:'varying vec3 vN; varying vec3 vW; void main(){ float f = max(-dot(normalize(vN), normalize(cameraPosition-vW)), 0.); gl_FragColor = vec4(.35, .62, 1., clamp(pow(f*2., 2.2), 0., 1.)*.9); }'})); globe.add(aire);
+    const [u0, v0] = punto, A = enGlobo(u0, v0, 1.005);
+    const marca = new T.Sprite(new T.SpriteMaterial({map:glowTex, color:0xdbf266, transparent:true, depthWrite:false})); marca.position.copy(A).multiplyScalar(1.01); marca.scale.setScalar(.16); giro.add(marca); globe.userData.marca = marca;
+    // Destinos decorativos en coordenadas del mapa [u, v]
+    for (const [u, v] of [[.263, .30], [.262, .48], [.19, .42], [.27, .69], [.53, .66], [.56, .35], [.68, .38], [.565, .22], [.46, .21], [.42, .43]]) {
+      const B = enGlobo(u, v, 1.005), alto = 1+A.distanceTo(B)*.32, M = A.clone().add(B).normalize().multiplyScalar(alto*1.12);
+      const curva = new T.QuadraticBezierCurve3(A, M, B);
+      giro.add(new T.Line(new T.BufferGeometry().setFromPoints(curva.getPoints(48)), new T.LineBasicMaterial({color:0xdbf266, transparent:true, opacity:.55, depthWrite:false})));
+      const p = new T.Sprite(new T.SpriteMaterial({map:glowTex, color:0xf4ffc0, transparent:true, depthWrite:false})); p.scale.setScalar(.07); giro.add(p); viajes.push({p, curva, f:Math.random()});
+    }
+    // Giro inicial: el punto de partida mira hacia la persona
+    globe.userData.frente = -Math.atan2(A.x, A.z); globe.rotation.x = .45;
   }
+
+  // Escenas: imagen fija y, cuando está listo, el vídeo en bucle (empieza en el mismo fotograma)
+  const escenas = {}; let actual = null;
+  function escena(c){
+    if (!c?.imagen) return null; if (escenas[c.year]) return escenas[c.year];
+    const e = escenas[c.year] = {tex:null, dome:null, video:null, vtex:null, t:-1}, im = new Image();
+    im.onload = () => {
+      e.tex = envTex(im);
+      // Cúpula: la propia escena reflejada y muy desenfocada hacia los lados y la espalda
+      const mini = lienzo(64, 32, (x, w, h) => { const a = w*PANO/(2*Math.PI), alto = h*.42, y0 = (h-alto)/2;
+        for (const k of [0, -1, 1, -2, 2]) { x.save(); x.translate(w/2+k*a, 0); if (k%2) x.scale(-1, 1); x.drawImage(im, 0, 0, im.width, im.height*.12, -a/2, 0, a+.5, y0+1); x.drawImage(im, 0, im.height*.88, im.width, im.height*.12, -a/2, h-y0-1, a+.5, y0+1); x.drawImage(im, -a/2, y0, a+.5, alto); x.restore(); } });
+      e.dome = envTex(lienzo(512, 256, (x, w, h) => { x.imageSmoothingQuality = 'high'; x.filter = 'blur(14px)'; for (const dx of [-w, 0, w]) x.drawImage(mini, dx, -10, w, h+20); }));
+    }; im.src = c.imagen;
+    if (c.video) { const v = e.video = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'auto'; v.src = c.video; }
+    return e;
+  }
+  function pararEscenas(){ for (const e of Object.values(escenas)) e.video?.pause(); }
   function updateEnv(dt){
-    if (!env.visible) return; const want = chapters[index].imagen || '', k = dt*1.6;
-    dome.material.color.copy(liveC.sky).multiplyScalar(.55); suelo.material.color.copy(liveC.sky);
-    if (want !== panoSrc || !want) { pano.material.opacity = Math.max(0, pano.material.opacity-k); if (pano.material.opacity === 0 && want) { const e = panoTex(want); if (e.tex) { pano.material.map = e.tex; pano.material.needsUpdate = true; panoSrc = want; } } }
-    else pano.material.opacity = Math.min(1, pano.material.opacity+k);
-    pano.material.color.setScalar(.6); pano.visible = pano.material.opacity > 0;
+    if (!env.visible) return; const c = chapters[index], k = dt*1.4, want = c.globo ? null : escena(c), pm = pano.material, dm = dome.material;
+    escena(chapters[index+1]); if (capGlobo && index >= chapters.indexOf(capGlobo)-1) crearGlobo();   // precarga de la siguiente
+    if (want !== actual) {
+      pm.opacity = Math.max(0, pm.opacity-k); dm.opacity = Math.max(0, dm.opacity-k);
+      if (pm.opacity === 0 && dm.opacity === 0 && (!want || want.tex)) {
+        actual?.video?.pause(); actual = want;
+        if (want) { pm.map = want.vtex || want.tex; dm.map = want.dome; pm.needsUpdate = dm.needsUpdate = true; if (!reduceMotion) want.video?.play().catch(() => {}); }
+      }
+    } else if (want) {
+      pm.opacity = Math.min(1, pm.opacity+k); dm.opacity = mixta ? 0 : Math.min(1, dm.opacity+k); const v = want.video;
+      if (v && !v.paused && v.readyState >= 2) {
+        if (!want.vtex) { want.vtex = new T.VideoTexture(v); want.vtex.colorSpace = T.SRGBColorSpace; }
+        if (pm.map !== want.vtex) { pm.map = want.vtex; pm.needsUpdate = true; }
+        // En sesión inmersiva el aviso de fotograma del navegador puede no llegar: se refresca a mano
+        if (v.currentTime !== want.t) { want.t = v.currentTime; want.vtex.needsUpdate = true; }
+      }
+    }
+    pm.color.setScalar(.82); dm.color.setScalar(.42); suelo.material.color.copy(liveC.sky);
+    pano.visible = pm.opacity > 0; dome.visible = dm.opacity > 0; suelo.visible = !mixta;
+    globeK = T.MathUtils.clamp(globeK+(c.globo && !actual ? dt*.7 : -dt*1.4), 0, 1); globe.visible = globeK > 0 && globeReady;
+    stars.material.opacity = mixta ? 0 : globeK; stars.visible = !mixta && globeK > 0;
+    if (globe.visible) {
+      const s = 1-Math.pow(1-globeK, 3); globe.scale.setScalar((mixta ? .62 : 3.3)*s+.001); globe.position.set(0, mixta ? .62 : 1.15, mixta ? -2.5 : -7.2);
+      giro.rotation.y = globe.userData.frente+(1-s)*-2.5+(reduceMotion ? 0 : Math.sin(clock*.12)*.55); globe.userData.marca.scale.setScalar(.15+.04*Math.sin(clock*2.4));
+      for (const {p, curva, f} of viajes) curva.getPoint((clock*.16+f)%1, p.position);
+    }
   }
+  function modoEntorno(mode){ dustMat.size = polvo*.16; mixta = mode === 'immersive-ar'; pano.geometry = mixta ? geoMR : geoRV; pano.position.y = mixta ? .35 : .3; env.visible = true; }
 
   // Coloca las ventanas en arco frente a la persona, mirándola
   const headPos = new T.Vector3(), headDir = new T.Vector3(), fwd = new T.Vector3(), right = new T.Vector3();
@@ -564,7 +647,7 @@ function init3D(T){
     if (fixed) { headPos.set(0, 0, 0); headDir.set(0, 0, -1); } else { const xrCam = renderer.xr.getCamera(); xrCam.getWorldPosition(headPos); xrCam.getWorldDirection(headDir); }
     fwd.set(headDir.x, 0, headDir.z); if (fwd.lengthSq() < 1e-4) fwd.set(0, 0, -1); fwd.normalize(); right.set(-fwd.z, 0, fwd.x);
     env.position.copy(headPos); env.rotation.y = Math.atan2(-fwd.x, -fwd.z);
-    placeWindow(winModel, 1.4, -.05, -.2); placeWindow(winCard, 1.05, .78, -.14); placeWindow(winPhoto, 1.1, -1.08, -.06);
+    placeWindow(winModel, 1.4, -.05, -.2); placeWindow(winCard, 1.05, .78, -.14); placeWindow(winPhoto, 1.1, -.86, -.42);
   }
   function update(){
     const c = chapters[index], m = moodOf(index);
@@ -614,10 +697,10 @@ function init3D(T){
     try {
       audio.init(); unlockNarration(); renderer.xr.setFramebufferScaleFactor(1.25);
       renderer.xr.setReferenceSpaceType('local'); xrSession = await navigator.xr.requestSession(mode, {optionalFeatures:['local-floor', 'hand-tracking']}); $('splash').classList.add('hide');
-      await renderer.xr.setSession(xrSession); modelAnchor.add(world); world.scale.setScalar(.155/fit); world.position.set(0, 0, 0); grid.visible = false; needLayout = true; env.visible = mode === 'immersive-vr';
+      await renderer.xr.setSession(xrSession); modelAnchor.add(world); world.scale.setScalar(.155/fit); world.position.set(0, 0, 0); grid.visible = false; needLayout = true; modoEntorno(mode); enGafas = true; $('bd-v').pause();
       startGuide(); // al entrar empieza la visita guiada; «Relato» la detiene
       scene.background = mode === 'immersive-vr' ? new T.Color(0x091324) : null; renderer.setClearColor(0x091324, mode === 'immersive-vr' ? 1 : 0);
-      xrSession.addEventListener('end', () => { xrSession = null; exhibit.visible = env.visible = false; if (document.body.classList.contains('gafas')) $('splash').classList.remove('hide'); scene.add(world); world.scale.setScalar(1); world.position.set(0, 0, 0); grid.visible = true; scene.background = null; renderer.setClearColor(0, 0); controls.forEach(c => { c.userData.drag = false; c.userData.grab = null; }); resize(); stopGuide(); }, {once:true});
+      xrSession.addEventListener('end', () => { xrSession = null; exhibit.visible = env.visible = false; enGafas = false; dustMat.size = polvo; pararEscenas(); if (document.body.classList.contains('gafas')) $('splash').classList.remove('hide'); scene.add(world); world.scale.setScalar(1); world.position.set(0, 0, 0); grid.visible = true; scene.background = null; renderer.setClearColor(0, 0); controls.forEach(c => { c.userData.drag = false; c.userData.grab = null; }); resize(); stopGuide(); }, {once:true});
     } catch (e) { $('status').textContent = 'No se pudo iniciar la sesión XR: '+e.message; xrMsg('No se ha podido entrar: '+e.message); }
   }
   Promise.all([['vr', 'immersive-vr'], ['mr', 'immersive-ar']].map(async ([id, mode]) => {
@@ -685,7 +768,7 @@ function init3D(T){
   });
   // Vista previa de la composición de las gafas en escritorio (añadir ?vistaRV a la dirección)
   const preview = new URLSearchParams(location.search).has('vistaRV');
-  if (preview) { modelAnchor.add(world); world.scale.setScalar(.155/fit); grid.visible = false; layoutWindows(true); exhibit.visible = true; camera.fov = 84; camera.updateProjectionMatrix(); }
+  if (preview) { modelAnchor.add(world); world.scale.setScalar(.155/fit); grid.visible = false; layoutWindows(true); exhibit.visible = true; modoEntorno(new URLSearchParams(location.search).get('vistaRV') === 'mr' ? 'immersive-ar' : 'immersive-vr'); camera.fov = 84; camera.updateProjectionMatrix(); }
   const caption = text => { subText = text; const d = subtitle.userData; d.draw(d.ctx, d.cv); d.tex.needsUpdate = true; };
   sceneApi = {update, burst, blueprint, caption, reset:() => { angle = plan ? 0 : .45; }}; update();
   $('status').textContent = 'Visor 3D activo. Arrastra la maqueta para girarla. En Meta Quest abre esta página por HTTPS y selecciona RV o realidad mixta si está disponible.';

@@ -10,7 +10,7 @@ Crear un repositorio nuevo a partir de este (convención: `EPI_nombreedificio_ci
 - `presenta`, `autor`, `derechos`: línea «… presenta», autoría y titular del copyright.
 - `marca`: sigla, nombre y lema de la cabecera. Usar la marca del cliente solo con su autorización.
 - `titulo`, `edificio`, `lugar`, `periodo`, `subtitulo`: textos de portada.
-- `musica`: piano suave de ambiente (`false` para dejar solo la narración).
+- `musica`: ruta de una pista en bucle, `'piano'` (generado por la web) o `false` (solo la narración).
 - `qr`: dirección pública y texto del código QR de la portada (url vacía para ocultarlo). Tras cambiar la dirección: `pip install segno` y `python3 herramientas/generar_qr.py`.
 - `creditos`: lista de pares `[rol, persona]` que aparecen en la portada y el pie.
 - `expediente`: título, nota de fuentes y dirección para el enlace de OpenStreetMap (vacío para ocultarlo).
@@ -29,6 +29,10 @@ Cada hito lleva:
 - `note`: cautela historiográfica (qué está verificado y qué no).
 - `source`: enlace a la fuente principal.
 - `imagen`, `imagenPie` (opcionales): recreación de época y su pie. Se etiqueta siempre con `avisoIA` de `config.js` si es una imagen generada; una fotografía real requiere fuente y permiso de uso.
+
+- `video` (opcional, junto a `imagen`): escena en bucle, MP4 H.264 sin sonido y con `imagen` como primer fotograma.
+- `imagenAviso` (opcional): aviso propio de esa escena en lugar de `avisoIA`.
+- `globo` (opcional): `{mapa, punto: [u, v]}` muestra un globo 3D en las gafas; `punto` es la posición de la ciudad en el mapa, de 0 a 1.
 
 El número de hitos es libre: la línea temporal, el deslizador y los paneles de RV se adaptan.
 
