@@ -31,6 +31,7 @@ Cada hito lleva:
 - `imagen`, `imagenPie` (opcionales): recreación de época y su pie. Se etiqueta siempre con `avisoIA` de `config.js` si es una imagen generada; una fotografía real requiere fuente y permiso de uso.
 
 - `video` (opcional, junto a `imagen`): escena en bucle, MP4 H.264 sin sonido y con `imagen` como primer fotograma.
+- `pelicula` (opcional): MP4 que se ve en una pantalla flotante de las gafas; para planos con cámara en movimiento, que como fondo envolvente marean.
 - `imagenAviso` (opcional): aviso propio de esa escena en lugar de `avisoIA`.
 - `globo` (opcional): `{mapa, punto: [u, v]}` muestra un globo 3D en las gafas; `punto` es la posición de la ciudad en el mapa, de 0 a 1.
 

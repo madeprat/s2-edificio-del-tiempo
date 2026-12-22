@@ -85,7 +85,8 @@ footer p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
 #lightbox{position:fixed;inset:0;z-index:60;background:#030812ee;display:grid;place-items:center;padding:24px}
 #lightbox[hidden]{display:none}
 #lightbox figure{margin:0;max-width:min(1200px,96vw)}
-#lightbox img{width:100%;height:auto;max-height:78vh;object-fit:contain;border-radius:10px;display:block}
+#lightbox [hidden]{display:none}
+#lightbox img,#lightbox video{width:100%;height:auto;max-height:78vh;object-fit:contain;border-radius:10px;display:block}
 #lightbox figcaption{margin-top:12px;color:#e2eaf5;font-size:14px;display:flex;flex-direction:column;gap:4px}
 #lightbox small{color:#ffd27a;font-size:11px;letter-spacing:.5px}
 #lb-close{position:absolute;top:18px;right:18px;font-size:18px;padding:8px 13px}

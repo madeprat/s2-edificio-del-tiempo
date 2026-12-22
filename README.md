@@ -70,6 +70,7 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 
 ### v1.7 · 2026-12-22
 - Escenas en movimiento: 1921 (sala de máquinas), 1936 (tranvía en el Grao) y 1957 (tras la riada) sustituyen a las imágenes fijas.
+- 1921: pantalla de cine flotante en las gafas con el plano de los dos hombres recorriendo la central (en la web, desde «Recreación con IA · ver imagen»).
 - Hitos que no tenían imagen: vista aérea del edificio rehabilitado (2019), Tierra conectada (2024) y globo terráqueo 3D con conexiones desde Valencia (FUTURO).
 - Realidad virtual: la escena ocupa más campo de visión y su color se prolonga alrededor de la persona. Realidad mixta: ventana curva al pasado sobre la habitación real.
 - La vitrina de imagen pasa a ser una cartela pequeña con el pie y el aviso de recreación, para no tapar la escena.

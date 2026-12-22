@@ -185,10 +185,11 @@ function setBackdrop(c){
 const avisoDe = c => c.imagenAviso || site.avisoIA;
 function openLightbox(){
   const c = chapters[index]; if (!c.imagen) return;
+  const lv = $('lb-v'); lv.hidden = !c.pelicula; $('lb-img').hidden = !!c.pelicula; if (c.pelicula) { lv.src = c.pelicula; lv.play().catch(() => {}); }
   $('lb-img').src = c.imagen; $('lb-img').alt = c.imagenPie; $('lb-cap').textContent = c.year+' · '+c.imagenPie; $('lb-ia').textContent = avisoDe(c);
   $('lightbox').hidden = false; $('lb-close').focus();
 }
-function closeLightbox(){ $('lightbox').hidden = true; $('bd-label').focus(); }
+function closeLightbox(){ $('lb-v').pause(); $('lightbox').hidden = true; $('bd-label').focus(); }
 
 function setChapter(i, read = false){
   const prev = index; index = Math.max(0, Math.min(chapters.length-1, i)); const c = chapters[index], m = moodOf(index);
@@ -537,6 +538,21 @@ function init3D(T){
     ctx.fillStyle = '#ffd27a'; ctx.font = 'bold 27px sans-serif'; textWrap(ctx, avisoDe(c), 40, 196, 1060, 36);
   });
 
+  // Película: pantalla flotante sobre la cartela (planos con cámara en movimiento, que como fondo envolvente marearían)
+  const cine = new T.Mesh(new T.PlaneGeometry(.6, .3375), new T.MeshBasicMaterial({color:0xffffff, toneMapped:false})); cine.position.set(0, .275, .004); cine.renderOrder = 2; cine.visible = false;
+  const marco = new T.Mesh(new T.PlaneGeometry(.624, .3615), new T.MeshBasicMaterial({color:0x0b1423})); marco.position.z = -.004; cine.add(marco); winPhoto.userData.inner.add(cine);
+  const pelis = {}; let peli = null;
+  function updateCine(){
+    const c = env.visible ? chapters[index] : {}, src = c.pelicula;
+    if (src && !pelis[src]) { const v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'auto'; v.src = src; pelis[src] = {v, tex:null, t:-1}; }
+    const want = src ? pelis[src] : null;
+    if (want !== peli) { peli?.v.pause(); peli = want; cine.visible = false; if (peli) { peli.v.currentTime = 0; peli.v.play().catch(() => {}); } }
+    if (!peli || peli.v.readyState < 2) return;
+    if (!peli.tex) { peli.tex = new T.VideoTexture(peli.v); peli.tex.colorSpace = T.SRGBColorSpace; }
+    if (cine.material.map !== peli.tex) { cine.material.map = peli.tex; cine.material.needsUpdate = true; }
+    if (peli.v.currentTime !== peli.t) { peli.t = peli.v.currentTime; peli.tex.needsUpdate = true; } cine.visible = true;
+  }
+
   /* ---------- Entorno envolvente ----------
      RV: la escena de la época ocupa el campo de visión y su color se prolonga alrededor (cúpula y suelo).
      Realidad mixta: una ventana curva al pasado sobre la habitación real. */
@@ -737,7 +753,7 @@ function init3D(T){
     if (bump > 0) bump = Math.max(0, bump-dt*1.6); building.scale.setScalar(1+.03*Math.sin(bump*Math.PI));
     if (waveT < 1) { waveT = Math.min(1, waveT+dt*.9); wave.scale.setScalar(fit*(1+waveT*.55)); waveMat.opacity = (1-waveT)*.9; }
     if (spinning && !down) angle += dt*.15; building.rotation.y = angle;
-    updateEnv(dt);
+    updateEnv(dt); updateCine();
     if (renderer.xr.isPresenting) {
       hovered.clear();
       for (const c of controls) {
