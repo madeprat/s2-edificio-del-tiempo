@@ -258,8 +258,13 @@ $('plan').onclick = () => {
 };
 setChapter(0);
 
-try { const THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js'); init3D(THREE); }
-catch (e) { $('status').textContent = 'Visor 3D no disponible: se mantiene la línea temporal, el relato y la ilustración conceptual. '+e.message; }
+// Gafas: la portada ofrece directamente la entrada inmersiva (la web plana queda como alternativa)
+const xrMsg = t => { $('splash-msg').textContent = t; };
+function modoGafas(){ document.body.classList.add('gafas'); $('splash-xr').hidden = false; $('start-free').textContent = 'Ver como página web'; }
+if (/OculusBrowser|Quest|Pico|Wolvic/i.test(navigator.userAgent)) modoGafas();
+
+try { const THREE = await import('./lib/three.module.min.js'); init3D(THREE); }
+catch (e) { $('status').textContent = 'Visor 3D no disponible: se mantiene la línea temporal, el relato y la ilustración conceptual. '+e.message; xrMsg('No se ha podido cargar el visor 3D. Recarga la página.'); }
 
 function init3D(T){
   const renderer = new T.WebGLRenderer({alpha:true, antialias:true});
@@ -453,7 +458,7 @@ function init3D(T){
   const clickables = [], grabbables = [], buttons = []; let slider, xrSession = null, needLayout = false;
   const raycaster = new T.Raycaster(), rot = new T.Matrix4();
   function panel(parent, w, h, px, py, fn, draw){
-    const cv = document.createElement('canvas'); cv.width = px; cv.height = py; const ctx = cv.getContext('2d'); const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace;
+    const cv = document.createElement('canvas'); cv.width = px; cv.height = py; const ctx = cv.getContext('2d'); const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
     const p = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({map:tex, transparent:true, side:T.DoubleSide, depthWrite:false}));
     p.userData = {cv, ctx, tex, fn, draw}; parent.add(p); if (fn) clickables.push(p); if (draw) { draw(ctx, cv); tex.needsUpdate = true; } return p;
   }
@@ -526,6 +531,32 @@ function init3D(T){
     ctx.fillStyle = '#ffd27a'; ctx.font = 'bold 24px sans-serif'; ctx.fillText(site.avisoIA, 30, 860);
   });
 
+  // Entorno envolvente (solo RV): cielo, suelo y panorama curvo con la recreación de la época
+  const env = new T.Group(); env.visible = false; scene.add(env);
+  function envTex(w, h, draw){ const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h); const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; return t; }
+  const envMat = (map, o = {}) => new T.MeshBasicMaterial({map, transparent:true, depthWrite:false, toneMapped:false, ...o});
+  const dome = new T.Mesh(new T.SphereGeometry(20, 32, 24), envMat(envTex(16, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0b1220'); g.addColorStop(.32, '#33425a'); g.addColorStop(.5, '#a9b4c4'); g.addColorStop(.56, '#2b3648'); g.addColorStop(1, '#0a101c'); x.fillStyle = g; x.fillRect(0, 0, w, h); }), {side:T.BackSide}));
+  dome.renderOrder = -4; env.add(dome);
+  const PANO = 2.3, PR = 4.6, panoGeo = new T.CylinderGeometry(PR, PR, PR*PANO*9/16, 64, 1, true, Math.PI-PANO/2, PANO); panoGeo.scale(-1, 1, 1);
+  const pano = new T.Mesh(panoGeo, envMat(null, {opacity:0})); pano.renderOrder = -3; pano.position.y = .35; env.add(pano);
+  const suelo = new T.Mesh(new T.CircleGeometry(4.4, 64), envMat(envTex(512, 512, (x, w) => { const g = x.createRadialGradient(w/2, w/2, 0, w/2, w/2, w/2); g.addColorStop(0, 'rgba(120,140,168,.75)'); g.addColorStop(.55, 'rgba(40,54,76,.6)'); g.addColorStop(1, 'rgba(10,18,32,0)'); x.fillStyle = g; x.fillRect(0, 0, w, w); x.strokeStyle = 'rgba(220,232,250,.16)'; x.lineWidth = 2; for (const r of [60, 120, 180]) { x.beginPath(); x.arc(w/2, w/2, r, 0, 7); x.stroke(); } })));
+  suelo.rotation.x = -Math.PI/2; suelo.position.y = -1.55; suelo.renderOrder = -2; env.add(suelo);
+  const panoCache = {}; let panoSrc = '';
+  function panoTex(src){
+    if (panoCache[src]) return panoCache[src]; const e = panoCache[src] = {tex:null}, im = new Image();
+    im.onload = () => { e.tex = envTex(1600, 900, (x, w, h) => {
+      x.drawImage(im, 0, 0, w, h); x.globalCompositeOperation = 'destination-in';
+      for (const [x1, y1, m] of [[w, 0, .16], [0, h, .2]]) { const g = x.createLinearGradient(0, 0, x1, y1); g.addColorStop(0, 'transparent'); g.addColorStop(m, '#000'); g.addColorStop(1-m, '#000'); g.addColorStop(1, 'transparent'); x.fillStyle = g; x.fillRect(0, 0, w, h); }
+    }); }; im.src = src; return e;
+  }
+  function updateEnv(dt){
+    if (!env.visible) return; const want = chapters[index].imagen || '', k = dt*1.6;
+    dome.material.color.copy(liveC.sky).multiplyScalar(.55); suelo.material.color.copy(liveC.sky);
+    if (want !== panoSrc || !want) { pano.material.opacity = Math.max(0, pano.material.opacity-k); if (pano.material.opacity === 0 && want) { const e = panoTex(want); if (e.tex) { pano.material.map = e.tex; pano.material.needsUpdate = true; panoSrc = want; } } }
+    else pano.material.opacity = Math.min(1, pano.material.opacity+k);
+    pano.material.color.setScalar(.6); pano.visible = pano.material.opacity > 0;
+  }
+
   // Coloca las ventanas en arco frente a la persona, mirándola
   const headPos = new T.Vector3(), headDir = new T.Vector3(), fwd = new T.Vector3(), right = new T.Vector3();
   function placeWindow(win, ahead, side, dy){
@@ -535,6 +566,7 @@ function init3D(T){
   function layoutWindows(fixed){
     if (fixed) { headPos.set(0, 0, 0); headDir.set(0, 0, -1); } else { const xrCam = renderer.xr.getCamera(); xrCam.getWorldPosition(headPos); xrCam.getWorldDirection(headDir); }
     fwd.set(headDir.x, 0, headDir.z); if (fwd.lengthSq() < 1e-4) fwd.set(0, 0, -1); fwd.normalize(); right.set(-fwd.z, 0, fwd.x);
+    env.position.copy(headPos); env.rotation.y = Math.atan2(-fwd.x, -fwd.z);
     placeWindow(winModel, 1.4, -.05, -.2); placeWindow(winCard, 1.05, .78, -.14); placeWindow(winPhoto, 1.1, -1.08, -.06);
   }
   function update(){
@@ -583,14 +615,21 @@ function init3D(T){
   renderer.domElement.onpointerup = renderer.domElement.onpointercancel = () => { down = false; };
   async function startXR(mode){
     try {
-      audio.init(); unlockNarration(); $('splash').classList.add('hide');
-      renderer.xr.setReferenceSpaceType('local'); xrSession = await navigator.xr.requestSession(mode, {optionalFeatures:['local-floor', 'hand-tracking']});
-      await renderer.xr.setSession(xrSession); modelAnchor.add(world); world.scale.setScalar(.155/fit); world.position.set(0, 0, 0); grid.visible = false; needLayout = true;
+      audio.init(); unlockNarration(); renderer.xr.setFramebufferScaleFactor(1.25);
+      renderer.xr.setReferenceSpaceType('local'); xrSession = await navigator.xr.requestSession(mode, {optionalFeatures:['local-floor', 'hand-tracking']}); $('splash').classList.add('hide');
+      await renderer.xr.setSession(xrSession); modelAnchor.add(world); world.scale.setScalar(.155/fit); world.position.set(0, 0, 0); grid.visible = false; needLayout = true; env.visible = mode === 'immersive-vr';
+      startGuide(); // al entrar empieza la visita guiada; «Relato» la detiene
       scene.background = mode === 'immersive-vr' ? new T.Color(0x091324) : null; renderer.setClearColor(0x091324, mode === 'immersive-vr' ? 1 : 0);
-      xrSession.addEventListener('end', () => { xrSession = null; exhibit.visible = false; scene.add(world); world.scale.setScalar(1); world.position.set(0, 0, 0); grid.visible = true; scene.background = null; renderer.setClearColor(0, 0); controls.forEach(c => { c.userData.drag = false; c.userData.grab = null; }); resize(); stopGuide(); }, {once:true});
-    } catch (e) { $('status').textContent = 'No se pudo iniciar la sesión XR: '+e.message; }
+      xrSession.addEventListener('end', () => { xrSession = null; exhibit.visible = env.visible = false; if (document.body.classList.contains('gafas')) $('splash').classList.remove('hide'); scene.add(world); world.scale.setScalar(1); world.position.set(0, 0, 0); grid.visible = true; scene.background = null; renderer.setClearColor(0, 0); controls.forEach(c => { c.userData.drag = false; c.userData.grab = null; }); resize(); stopGuide(); }, {once:true});
+    } catch (e) { $('status').textContent = 'No se pudo iniciar la sesión XR: '+e.message; xrMsg('No se ha podido entrar: '+e.message); }
   }
-  for (const [id, mode] of [['vr', 'immersive-vr'], ['mr', 'immersive-ar']]) if (navigator.xr) navigator.xr.isSessionSupported(mode).then(ok => { $(id).disabled = !ok; $(id).onclick = () => startXR(mode); }).catch(() => {});
+  Promise.all([['vr', 'immersive-vr'], ['mr', 'immersive-ar']].map(async ([id, mode]) => {
+    const ok = await (navigator.xr?.isSessionSupported(mode) ?? Promise.resolve(false)).catch(() => false);
+    $(id).disabled = !ok; $('splash-'+id).hidden = !ok; $(id).onclick = $('splash-'+id).onclick = () => startXR(mode); return ok;
+  })).then(([vr, mr]) => {
+    if (vr && !/Android.+Mobile/i.test(navigator.userAgent)) modoGafas();   // también gafas conectadas a un ordenador
+    xrMsg(vr || mr ? 'Mira al frente al entrar: la maqueta aparecerá delante de ti' : 'Este navegador no permite la experiencia inmersiva. Abre la dirección en Meta Quest Browser.');
+  });
 
   let time = 0, clock = 0; const hovered = new Set(), tmpV = new T.Vector3(), tmpD = new T.Vector3();
   renderer.setAnimationLoop(t => {
@@ -618,6 +657,7 @@ function init3D(T){
     if (bump > 0) bump = Math.max(0, bump-dt*1.6); building.scale.setScalar(1+.03*Math.sin(bump*Math.PI));
     if (waveT < 1) { waveT = Math.min(1, waveT+dt*.9); wave.scale.setScalar(fit*(1+waveT*.55)); waveMat.opacity = (1-waveT)*.9; }
     if (spinning && !down) angle += dt*.15; building.rotation.y = angle;
+    updateEnv(dt);
     if (renderer.xr.isPresenting) {
       hovered.clear();
       for (const c of controls) {

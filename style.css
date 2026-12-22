@@ -97,3 +97,10 @@ footer p{font-size:11px;line-height:1.6;color:var(--muted);margin:0}
 #splash-qr figcaption{margin-top:9px;font-size:12px;line-height:1.35;color:#c9d4e3}
 @media(max-width:1080px){#splash{align-content:safe center;gap:26px}#splash-qr{position:static;width:140px}}
 @media(max-height:560px) and (min-width:640px){#splash{grid-template-columns:auto auto;justify-content:center;gap:36px}#splash-qr{position:static;width:140px}#splash h1{font-size:clamp(40px,7vw,64px)}}
+/* v1.5 · Portada en las gafas */
+.splash-xr .splash-actions button{padding:20px 32px;font-size:20px;border-radius:14px}
+#splash-mr,#splash-mr[hidden]+#splash-vr{background:#dbf266;color:#10243a;border-color:#dbf266}
+#splash .splash-xr p{margin:14px 0 26px;letter-spacing:.3px;font-size:14px}
+.gafas #start-guided,.gafas #splash-qr{display:none}
+.gafas #start-free{padding:9px 16px;font-size:13px;color:var(--muted)}
+.splash-actions button[hidden],.splash-xr[hidden]{display:none}

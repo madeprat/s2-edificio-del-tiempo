@@ -11,7 +11,7 @@ escrito del titular. La publicación de este repositorio o de la página no conc
 alguna de uso, copia o modificación.
 
 Elementos de terceros, sujetos a sus propias condiciones:
-- Three.js (licencia MIT), cargado desde jsDelivr.
+- Three.js (licencia MIT), incluido en lib/.
 - Narración sintética (assets/voz) generada con Chatterbox Multilingual V3 de Resemble AI
   (licencia MIT). Los audios llevan la marca de agua PerTh que los identifica como generados por IA.
 - Las recreaciones de época de assets/img son imágenes generadas con IA, no fotografías históricas.

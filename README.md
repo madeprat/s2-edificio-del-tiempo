@@ -1,6 +1,6 @@
 # La Centrifugadora · Experiencia patrimonial inmersiva
 
-> **Versión v1.4.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
+> **Versión v1.5.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
 
 Experiencia web independiente para Meta Quest y navegador convencional (WebXR + Three.js + hosting estático). No requiere APK, cuenta ni backend. La maqueta representa la volumetría exterior simplificada del edificio (cuatro naves paralelas a dos aguas con teja y lucernarios, fachada de ladrillo con pilastras y arcos rebajados, porche de entrada, patio y jardín); no representa la distribución interior.
 
@@ -24,7 +24,7 @@ El proyecto funciona como plantilla para otros edificios: el contenido vive en `
 
 ## Uso en las gafas (Meta Quest)
 
-En Meta Quest Browser, abrir la URL y elegir «Realidad mixta» (immersive-ar) o «Entrar en RV» (immersive-vr). Mirar al frente al entrar: la escena se compone alrededor de la persona.
+En Meta Quest Browser, abrir la URL y pulsar en la portada «Entrar en realidad mixta» (immersive-ar) o «Entrar en realidad virtual» (immersive-vr). Mirar al frente al entrar: la escena se compone alrededor de la persona y empieza la visita guiada («Relato» la detiene). En realidad virtual, la recreación de cada época envuelve a la persona.
 
 - **Tres ventanas flotantes independientes**, orientadas hacia quien mira:
   - en el centro, la **maqueta girando** dentro de su propia ventana de cristal, con su título;
@@ -43,7 +43,7 @@ En escritorio se puede arrastrar la maqueta y el control temporal.
 
 ## Ejecución local
 
-Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest se necesita HTTPS con certificado confiable. Three.js 0.160.1 se descarga de jsDelivr; el prototipo necesita red para esa dependencia. Sin WebGL/CDN, la cronología y voz siguen disponibles y aparece una ilustración vectorial. La narración suena desde los audios de `assets/voz/` en todos los dispositivos (ajuste `narracion: 'archivos'` en `config.js`), con subtítulos sincronizados en la página y dentro de las gafas. Con `narracion: 'auto'` se usaría la síntesis de voz del navegador donde exista.
+Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest se necesita HTTPS con certificado confiable. Three.js 0.160.1 va incluido en `lib/`, sin depender de servidores externos. Sin WebGL, la cronología y voz siguen disponibles y aparece una ilustración vectorial. La narración suena desde los audios de `assets/voz/` en todos los dispositivos (ajuste `narracion: 'archivos'` en `config.js`), con subtítulos sincronizados en la página y dentro de las gafas. Con `narracion: 'auto'` se usaría la síntesis de voz del navegador donde exista.
 
 ## Archivos
 - index.html y style.css: experiencia de museo digital.
@@ -66,6 +66,13 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - Una versión personalizada para una empresa (marca, contenidos institucionales) debe acordarse con ella. La versión actual no incluye logotipos ni información interna.
 
 ## Registro de cambios
+
+### v1.5 · 2026-12-22
+- Gafas: la portada ofrece directamente «Entrar en realidad mixta» y «Entrar en realidad virtual»; antes los botones quedaban ocultos detrás de ella. Si no se puede entrar, se explica el motivo. Al salir se vuelve a la portada.
+- Al entrar empieza la visita guiada.
+- Realidad virtual con entorno envolvente: cielo, suelo y panorama curvo con la recreación de cada época.
+- Textos más nítidos en las gafas (más resolución y filtrado).
+- Three.js incluido en `lib/`: ya no depende de jsDelivr.
 
 ### v1.4 · 2026-12-22
 - Código QR en la portada con la dirección publicada, configurable en `config.js` (`qr`), y script `herramientas/generar_qr.py` para regenerarlo.
