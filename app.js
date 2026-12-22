@@ -7,76 +7,73 @@ let index = 0, spinning = true, guided = false, guideTimer, voiceToken = 0, scen
 const speakable = !!window.speechSynthesis && 'SpeechSynthesisUtterance' in window;
 
 // Ambientación libre de cada época (recreación visual y sonora, no dato histórico).
-// cam/look: plano de cámara en escritorio · pad: [nota base Hz, filtro Hz] del fondo sonoro.
+// cam/look: plano de cámara en escritorio · pad: [tónica Hz, brillo Hz] del piano · menor: tonalidad menor.
 // Ambientaciones disponibles (recreación visual y sonora libre, no dato histórico).
-// Cada hito de historia.js elige una con su campo «mood». cam/look: plano de cámara · pad: [nota base Hz, filtro Hz].
+// Cada hito de historia.js elige una con su campo «mood». cam/look: plano de cámara · pad: [tónica Hz, brillo Hz] del piano.
 export const PRESETS = {
-  origen: {sepia:.6, sat:.8,  bright:1.02, sky:0xffd9a8, ground:0x2b2a33, sun:0xffd2a0, sunI:2.3, fill:0x8a7a6a, fillI:.8,  win:0xffb35c, winI:.55, flicker:.05, net:0,   netColor:0xd9a36b, pulse:0,   rain:0, dust:0xe8c99a, cam:[5,3.8,7.2],    look:[0,.35,0], pad:[110,620],hum:0,brick:0xc19a6b},
-  red: {sepia:.45,sat:.85, bright:1.03, sky:0xffe2b5, ground:0x2b2a33, sun:0xffdcb0, sunI:2.3, fill:0x8a8aa0, fillI:1,   win:0xffc46b, winI:.95, flicker:.02, net:.7,  netColor:0xe8a060, pulse:.35, rain:0, dust:0xf0d2a6, cam:[6.6,2.3,4.2],  look:[0,.5,0],  pad:[123.47,700],hum:0,brick:0xc19a6b},
-  sistema: {sepia:.32,sat:.9,  bright:1.03, sky:0xfff0c8, ground:0x2a2f3a, sun:0xfff0cf, sunI:2.4, fill:0x7f9ac0, fillI:1.2, win:0xffd27a, winI:1.05,flicker:.01, net:1,   netColor:0xe8be80, pulse:.6,  rain:0, dust:0xf2dcb0, cam:[-5.6,3.1,6],   look:[0,.4,0],  pad:[130.81,820],hum:0,brick:0xc19a6b},
-  conflicto: {sepia:.5, sat:.35, bright:.85,  sky:0x9a8f86, ground:0x1a1c22, sun:0xb0a090, sunI:1.1, fill:0x405070, fillI:.7,  win:0xff9a40, winI:.35, flicker:.35, net:.35, netColor:0x8a7a6a, pulse:.08, rain:0, dust:0x9a8a7a, cam:[3.2,1.3,5.2],  look:[0,.6,0],  pad:[98,380],hum:0,brick:0x9c7b58},
-  inundacion: {sepia:.1, sat:.45, bright:.9,   sky:0x7f98b0, ground:0x15202c, sun:0x9fb6cc, sunI:1.3, fill:0x5f86b8, fillI:1.4, win:0xcfe0ff, winI:.25, flicker:.08, net:.4,  netColor:0x77b8c5, pulse:.1,  rain:1, dust:0xa9c4d8, cam:[.5,5.4,6.4],   look:[0,.2,0],  pad:[103.83,450],hum:0,brick:0xc19a6b},
-  renacimiento: {sepia:0,  sat:1,   bright:1.05, sky:0xffefdc, ground:0x263957, sun:0xfff2e0, sunI:2.6, fill:0x7bafff, fillI:1.4, win:0xfff1d6, winI:.6,  flicker:0,   net:.55, netColor:0xd5b68b, pulse:.3,  rain:0, dust:0xffe8c8, cam:[-6,2.6,5.2],   look:[0,.4,0],  pad:[146.83,1100],hum:0,brick:0xc19a6b,verde:1},
-  digital: {sepia:0,  sat:1.15,bright:1,    sky:0x9fb4ff, ground:0x0d1830, sun:0xc0d0ff, sunI:1.2, fill:0x5f8cff, fillI:2,   win:0x9ff0ff, winI:1.6, flicker:0,   net:1,   netColor:0xdbf266, pulse:1.2, rain:0, dust:0xdbf266, cam:[4.6,2,6.2],    look:[0,.5,0],  pad:[164.81,1500],hum:1,brick:0xb8956c,verde:1},
-  futuro: {sepia:0,  sat:1.25,bright:1.05, sky:0xb9c8ff, ground:0x101a3a, sun:0xd0dcff, sunI:1.4, fill:0xa3bfff, fillI:2.2, win:0xc8d8ff, winI:1.9, flicker:0,   net:1,   netColor:0xa3bfff, pulse:1.8, rain:0, dust:0xa3bfff, cam:[0,6.8,7.6],    look:[0,.3,0],  pad:[174.61,1900],hum:1,brick:0xb8956c,verde:1}
+  origen: {sepia:.6, sat:.8,  bright:1.02, sky:0xffd9a8, ground:0x2b2a33, sun:0xffd2a0, sunI:2.3, fill:0x8a7a6a, fillI:.8,  win:0xffb35c, winI:.55, flicker:.05, net:0,   netColor:0xd9a36b, pulse:0,   rain:0, dust:0xe8c99a, cam:[5,3.8,7.2],    look:[0,.35,0], pad:[110,620],brick:0xc19a6b},
+  red: {sepia:.45,sat:.85, bright:1.03, sky:0xffe2b5, ground:0x2b2a33, sun:0xffdcb0, sunI:2.3, fill:0x8a8aa0, fillI:1,   win:0xffc46b, winI:.95, flicker:.02, net:.7,  netColor:0xe8a060, pulse:.35, rain:0, dust:0xf0d2a6, cam:[6.6,2.3,4.2],  look:[0,.5,0],  pad:[123.47,700],brick:0xc19a6b},
+  sistema: {sepia:.32,sat:.9,  bright:1.03, sky:0xfff0c8, ground:0x2a2f3a, sun:0xfff0cf, sunI:2.4, fill:0x7f9ac0, fillI:1.2, win:0xffd27a, winI:1.05,flicker:.01, net:1,   netColor:0xe8be80, pulse:.6,  rain:0, dust:0xf2dcb0, cam:[-5.6,3.1,6],   look:[0,.4,0],  pad:[130.81,820],brick:0xc19a6b},
+  conflicto: {menor:1, sepia:.5, sat:.35, bright:.85,  sky:0x9a8f86, ground:0x1a1c22, sun:0xb0a090, sunI:1.1, fill:0x405070, fillI:.7,  win:0xff9a40, winI:.35, flicker:.35, net:.35, netColor:0x8a7a6a, pulse:.08, rain:0, dust:0x9a8a7a, cam:[3.2,1.3,5.2],  look:[0,.6,0],  pad:[98,380],brick:0x9c7b58},
+  inundacion: {menor:1, sepia:.1, sat:.45, bright:.9,   sky:0x7f98b0, ground:0x15202c, sun:0x9fb6cc, sunI:1.3, fill:0x5f86b8, fillI:1.4, win:0xcfe0ff, winI:.25, flicker:.08, net:.4,  netColor:0x77b8c5, pulse:.1,  rain:1, dust:0xa9c4d8, cam:[.5,5.4,6.4],   look:[0,.2,0],  pad:[103.83,450],brick:0xc19a6b},
+  renacimiento: {sepia:0,  sat:1,   bright:1.05, sky:0xffefdc, ground:0x263957, sun:0xfff2e0, sunI:2.6, fill:0x7bafff, fillI:1.4, win:0xfff1d6, winI:.6,  flicker:0,   net:.55, netColor:0xd5b68b, pulse:.3,  rain:0, dust:0xffe8c8, cam:[-6,2.6,5.2],   look:[0,.4,0],  pad:[146.83,1100],brick:0xc19a6b,verde:1},
+  digital: {sepia:0,  sat:1.15,bright:1,    sky:0x9fb4ff, ground:0x0d1830, sun:0xc0d0ff, sunI:1.2, fill:0x5f8cff, fillI:2,   win:0x9ff0ff, winI:1.6, flicker:0,   net:1,   netColor:0xdbf266, pulse:1.2, rain:0, dust:0xdbf266, cam:[4.6,2,6.2],    look:[0,.5,0],  pad:[164.81,1500],brick:0xb8956c,verde:1},
+  futuro: {sepia:0,  sat:1.25,bright:1.05, sky:0xb9c8ff, ground:0x101a3a, sun:0xd0dcff, sunI:1.4, fill:0xa3bfff, fillI:2.2, win:0xc8d8ff, winI:1.9, flicker:0,   net:1,   netColor:0xa3bfff, pulse:1.8, rain:0, dust:0xa3bfff, cam:[0,6.8,7.6],    look:[0,.3,0],  pad:[174.61,1900],brick:0xb8956c,verde:1}
 };
 const PRESET_ORDER = Object.keys(PRESETS);
 const moodOf = i => PRESETS[chapters[i]?.mood] || PRESETS[PRESET_ORDER[Math.round(i/Math.max(1, chapters.length-1)*(PRESET_ORDER.length-1))]];
 
-/* ---------- Sonido generado (WebAudio, sin archivos) ----------
-   Pensado para altavoces pequeños (gafas, móvil): solo tonos senoidales en registro medio,
-   sin graves profundos ni ruido blanco, con compresor final para evitar saturación. */
+/* ---------- Música de ambiente (WebAudio, sin archivos) ----------
+   Piano suave y espaciado, con silencios entre notas: sin tonos continuos, zumbidos ni efectos electrónicos.
+   Se desactiva con «musica: false» en config.js (la narración sigue sonando). */
+const ACORDES = {mayor:[[0, 7, 12, 16], [-3, 4, 9, 12], [5, 9, 12, 17], [-5, 2, 7, 11]], menor:[[0, 7, 12, 15], [-4, 3, 8, 12], [3, 7, 10, 15], [-2, 5, 10, 14]]};
+const PATRON = [0, 1, 2, 3, null, 2, 1, null], PULSO = .66;
 const audio = {
-  ctx:null, on:true, duck:false,
+  ctx:null, on:true, duck:false, notas:{}, paso:0, proximo:0,
   init(){
-    if (this.ctx || !this.on) return;
+    if (site.musica === false) return; if (this.ctx) { this.ctx.resume?.(); return; } if (!this.on) return;
     const C = window.AudioContext || window.webkitAudioContext; if (!C) { this.on = false; return; }
     const ctx = this.ctx = new C();
-    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -24; comp.ratio.value = 4; comp.connect(ctx.destination);
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3; comp.connect(ctx.destination);
     this.master = ctx.createGain(); this.master.gain.value = 0; this.master.connect(comp);
-    const delay = ctx.createDelay(); delay.delayTime.value = .33;
-    const fb = ctx.createGain(); fb.gain.value = .3; const wet = ctx.createGain(); wet.gain.value = .22;
-    delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(this.master);
-    this.bus = ctx.createGain(); this.bus.connect(this.master); this.bus.connect(delay);
-    // Fondo armónico suave (raíz, quinta y octava, solo senos)
-    this.filter = ctx.createBiquadFilter(); this.filter.type = 'lowpass'; this.filter.frequency.value = 1200; this.filter.Q.value = .5;
-    const padGain = ctx.createGain(); padGain.gain.value = .06; this.filter.connect(padGain); padGain.connect(this.bus);
-    this.oscs = [[1, 0, .4], [1.5, 4, .25], [2, -3, .18]].map(([mul, det, vol]) => {
-      const o = ctx.createOscillator(); o.type = 'sine'; o.detune.value = det; o.frequency.value = 220*mul;
-      const g = ctx.createGain(); g.gain.value = vol; o.connect(g); g.connect(this.filter); o.start(); return {o, mul};
-    });
-    const lfo = ctx.createOscillator(); lfo.frequency.value = .08; const lg = ctx.createGain(); lg.gain.value = .02;
-    lfo.connect(lg); lg.connect(padGain.gain); lfo.start();
-    // Lluvia (1957): gotas suaves sintetizadas como pequeños tonos aleatorios, no ruido
-    this.rainLevel = 0; this.rainTimer = setInterval(() => this.drop(), 90);
+    this.filter = ctx.createBiquadFilter(); this.filter.type = 'lowpass'; this.filter.frequency.value = 1800; this.filter.Q.value = .3; this.filter.connect(this.master);
+    // Resonancia de sala
+    const n = Math.round(ctx.sampleRate*2), ir = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); let y = 0; for (let k = 0; k < n; k++) { y += ((Math.random()*2-1)-y)*.25; d[k] = y*Math.exp(-3.2*k/ctx.sampleRate)*Math.min(1, k/400); } }
+    const sala = ctx.createConvolver(); sala.buffer = ir; const wet = ctx.createGain(); wet.gain.value = .3; this.filter.connect(sala); sala.connect(wet); wet.connect(this.master);
+    this.proximo = ctx.currentTime+.8; setInterval(() => this.tocar(), 200);
     this.mood(index); this.level();
   },
-  level(){ if (!this.ctx) return; this.master.gain.setTargetAtTime(!this.on ? 0 : this.duck ? .12 : .35, this.ctx.currentTime, .6); },
+  level(){ if (!this.ctx) return; this.master.gain.setTargetAtTime(!this.on ? 0 : this.duck ? .16 : .5, this.ctx.currentTime, .6); },
   setDuck(v){ this.duck = v; this.level(); },
-  mood(i){
-    if (!this.ctx) return; const m = moodOf(i), t = this.ctx.currentTime, base = m.pad[0]*2;
-    for (const {o, mul} of this.oscs) o.frequency.setTargetAtTime(base*mul, t, 1.2);
-    this.filter.frequency.setTargetAtTime(Math.max(700, m.pad[1]), t, 1.2); this.rainLevel = m.rain;
-  },
-  drop(){
-    if (!this.ctx || !this.on || this.rainLevel < .5 || Math.random() > .55) return;
-    const ctx = this.ctx, t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime(1400+Math.random()*1600, t); o.frequency.exponentialRampToValueAtTime(600, t+.06);
-    g.gain.setValueAtTime(.025*Math.random(), t); g.gain.exponentialRampToValueAtTime(.0001, t+.08);
-    o.connect(g); g.connect(this.bus); o.start(t); o.stop(t+.1);
-  },
-  whoosh(i){
-    // Transición: acorde suave que asciende y campanilla, sin ruido
-    if (!this.ctx || !this.on) return; const ctx = this.ctx, t = ctx.currentTime, base = moodOf(i).pad[0]*2;
-    for (const [mul, vol] of [[1, .05], [1.5, .035], [2, .025]]) {
-      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine';
-      o.frequency.setValueAtTime(base*mul*.84, t); o.frequency.exponentialRampToValueAtTime(base*mul, t+.6);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t+.35); g.gain.exponentialRampToValueAtTime(.0001, t+1.6);
-      o.connect(g); g.connect(this.bus); o.start(t); o.stop(t+1.7);
+  mood(i){ if (this.ctx) this.filter.frequency.setTargetAtTime(Math.max(1300, moodOf(i).pad[1]*1.6), this.ctx.currentTime, 1.2); },
+  // Una nota de piano con sordina: armónicos que se apagan solos, los agudos antes que los graves
+  nota(f, t, v){
+    const ctx = this.ctx, key = Math.round(f*10), sr = 22050; let buf = this.notas[key];
+    if (!buf) {
+      buf = this.notas[key] = ctx.createBuffer(1, sr*3.2, sr); const d = buf.getChannelData(0), N = d.length;
+      for (let h = 1; h <= 5; h++) {
+        const w = 2*Math.PI*f*h*Math.sqrt(1+.0004*h*h)/sr, a = [0, 1, .38, .16, .07, .03][h], c = (1+.75*h)/sr;
+        for (let k = 0; k < N; k++) d[k] += a*Math.exp(-c*k)*(Math.sin(w*k)+.6*Math.sin(w*1.0009*k));
+      }
+      for (let k = 0; k < N; k++) d[k] *= .5*Math.min(1, k/260)*Math.min(1, (N-k)/2600);
     }
-    const o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'sine'; o.frequency.value = base*4;
-    og.gain.setValueAtTime(0, t+.3); og.gain.linearRampToValueAtTime(.04, t+.33); og.gain.exponentialRampToValueAtTime(.0001, t+2);
-    o.connect(og); og.connect(this.bus); o.start(t+.3); o.stop(t+2.1);
+    const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; g.gain.value = v; s.connect(g); g.connect(this.filter); s.start(t);
+  },
+  tonica(i){ return moodOf(i).pad[0]*2; },
+  acorde(i, n){ const a = ACORDES[moodOf(i).menor ? 'menor' : 'mayor']; return a[n%a.length]; },
+  tocar(){
+    if (!this.on || this.ctx.state !== 'running') return; const now = this.ctx.currentTime; if (this.proximo < now) this.proximo = now+.05;
+    while (this.proximo < now+.5) {
+      const k = this.paso%PATRON.length, g = PATRON[k];
+      if (g !== null) this.nota(this.tonica(index)*2**(this.acorde(index, Math.floor(this.paso/PATRON.length))[g]/12), this.proximo+Math.random()*.03, (k ? .2 : .3)*(.8+Math.random()*.3));
+      this.paso++; this.proximo += PULSO;
+    }
+  },
+  // Cambio de época: acorde arpegiado en la nueva tonalidad
+  whoosh(i){
+    if (!this.ctx || !this.on) return; const t = this.ctx.currentTime+.05;
+    this.acorde(i, 0).forEach((st, k) => this.nota(this.tonica(i)*2**(st/12), t+k*.11, .24)); this.paso = PATRON.length; this.proximo = t+2.4;
   }
 };
 

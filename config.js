@@ -1,13 +1,15 @@
 // Configuración del edificio. Para crear otra experiencia, edita este archivo,
 // historia.js (hitos) y ficha.js (datos públicos). El motor (app.js) no se toca.
 export const site = {
-  version: 'v1.5',
+  version: 'v1.6',
   // Frase única de independencia (aparece una vez en la portada y en el pie).
   aviso: 'Proyecto independiente basado en fuentes públicas',
   avisoLargo: 'Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La maqueta y la ambientación de cada época son recreaciones libres.',
   // Narración: 'auto' usa la síntesis de voz del navegador y, si no existe (p. ej. Meta Quest), los audios de assets/voz.
   // 'archivos' usa siempre los audios (por ejemplo, cuando haya una grabación propia).
   narracion: 'archivos',
+  // Música de ambiente (piano suave). false = solo la narración.
+  musica: true,
   avisoIA: 'Recreación generada con IA · no es fotografía histórica ni representa el inmueble',
   tituloPestana: 'La Centrifugadora · Experiencias Patrimoniales Inmersivas',
 

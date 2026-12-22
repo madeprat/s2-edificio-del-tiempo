@@ -1,6 +1,6 @@
 # La Centrifugadora · Experiencia patrimonial inmersiva
 
-> **Versión v1.5.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
+> **Versión v1.6.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
 
 Experiencia web independiente para Meta Quest y navegador convencional (WebXR + Three.js + hosting estático). No requiere APK, cuenta ni backend. La maqueta representa la volumetría exterior simplificada del edificio (cuatro naves paralelas a dos aguas con teja y lucernarios, fachada de ladrillo con pilastras y arcos rebajados, porche de entrada, patio y jardín); no representa la distribución interior.
 
@@ -35,7 +35,7 @@ En Meta Quest Browser, abrir la URL y pulsar en la portada «Entrar en realidad 
 - **Botones**: Anterior, Siguiente, Relato, Recolocar (vuelve a colocar las ventanas frente a la mirada actual) y Salir.
 - La interacción con manos depende del soporte del navegador; no se implementa reconocimiento de gestos propio.
 
-**Sonido**: el ambiente está hecho solo con tonos suaves de registro medio y un compresor final, para no saturar los altavoces de las gafas. La narración se activa con «Relato» o con la visita guiada.
+**Sonido**: el ambiente es un piano suave y espaciado, sin tonos continuos ni efectos electrónicos, que baja de volumen durante el relato. Se quita con `musica: false` en `config.js`. La narración se activa con «Relato» o con la visita guiada.
 
 **Vista previa en escritorio**: añadir `?vistaRV` a la dirección para ver la composición de las gafas en el navegador.
 
@@ -53,10 +53,10 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - assets/qr.svg y assets/qr.png: código QR con la dirección de la web (portada e impresión). Se regeneran con `herramientas/generar_qr.py`; hay que hacerlo si se renombra el repositorio, porque la dirección de GitHub Pages cambia.
 - assets/voz/: narración por hito (`1905.mp3` … `futuro.mp3`) y `tiempos.json` con el inicio de cada frase para los subtítulos. Voz sintética generada con Chatterbox Multilingual V3 (`herramientas/generar_voz_chatterbox.py`, admite voz de referencia); `herramientas/generar_voz.py` (Piper) queda como alternativa básica.
 - assets/img/: recreaciones de época optimizadas para web (una por hito). Los originales están en assets/image/.
-- app.js: motor común: maqueta low-poly, ambientación por época (luz, cámara, partículas, sonido generado con WebAudio), subtítulos, maqueta generada con geometrías, escena WebXR, controles, narración y visita guiada.
+- app.js: motor común: maqueta low-poly, ambientación por época (luz, cámara, partículas, piano de ambiente generado con WebAudio), subtítulos, maqueta generada con geometrías, escena WebXR, controles, narración y visita guiada.
 
 ## Validación pendiente
-- Probar en Quest 3 el nuevo sonido de ambiente (sin distorsión) y la narración grabada con subtítulos en las gafas.
+- Probar en Quest 3 el piano de ambiente y la narración grabada con subtítulos en las gafas.
 - Valorar una voz grabada o con el timbre de Juan Antonio (con su consentimiento) en lugar de la voz por defecto de Chatterbox (ver PLANTILLA.md).
 - Confirmar el origen y los derechos de `assets/image/fachada1.jpg` y `assets/image/imagen_edificio_erhabilitado.jpg` antes de mostrarlas en la experiencia (hoy solo se usan como referencia del modelado).
 - Probar físicamente en Quest 3 con navegador actualizado: permisos XR, passthrough, puntero y arrastre, voz, legibilidad y rendimiento.
@@ -66,6 +66,10 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - Una versión personalizada para una empresa (marca, contenidos institucionales) debe acordarse con ella. La versión actual no incluye logotipos ni información interna.
 
 ## Registro de cambios
+
+### v1.6 · 2026-12-22
+- Sonido: eliminados el fondo de tonos continuos (sonaba a zumbido eléctrico), el efecto de transición y las gotas sintéticas de 1957. En su lugar, piano suave con silencios, en tonalidad menor en 1936 y 1957.
+- Nuevo ajuste `musica` en `config.js` para dejar solo la narración.
 
 ### v1.5 · 2026-12-22
 - Gafas: la portada ofrece directamente «Entrar en realidad mixta» y «Entrar en realidad virtual»; antes los botones quedaban ocultos detrás de ella. Si no se puede entrar, se explica el motivo. Al salir se vuelve a la portada.
