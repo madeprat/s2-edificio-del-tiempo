@@ -36,6 +36,9 @@ model = ChatterboxMultilingualTTS.from_pretrained(device=device, t3_model='v3')
 
 src = open(os.path.join(ROOT, 'historia.js'), encoding='utf-8').read()
 hitos = re.findall(r"year:'([^']+)'.*?voice:'([^']*)'", src)
+epi = re.search(r"epilogo:\s*\{.*?voz:\s*'([^']*)'", open(os.path.join(ROOT, 'config.js'), encoding='utf-8').read(), re.S)
+if epi:
+    hitos.append(('EPILOGO', epi[1]))   # cierre de la visita
 ruta_tiempos = os.path.join(ROOT, 'assets', 'voz', 'tiempos.json')
 tiempos = json.load(open(ruta_tiempos, encoding='utf-8')) if os.path.exists(ruta_tiempos) else {}
 tmp = tempfile.mkdtemp()

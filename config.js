@@ -1,7 +1,7 @@
 // Configuración del edificio. Para crear otra experiencia, edita este archivo,
 // historia.js (hitos) y ficha.js (datos públicos). El motor (app.js) no se toca.
 export const site = {
-  version: 'v1.8',
+  version: 'v1.9',
   // Frase única de independencia (aparece una vez en la portada y en el pie).
   aviso: 'Proyecto independiente basado en fuentes públicas',
   avisoLargo: 'Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La maqueta y la ambientación de cada época son recreaciones libres.',
@@ -31,6 +31,18 @@ export const site = {
     ['Idea e investigación histórica', 'Juan Antonio Pratdesaba Castro'],
     ['Voz sintética', 'Chatterbox Multilingual V3 de Resemble AI (licencia MIT), con marca de agua de audio generado por IA']
   ],
+
+  // Epílogo: cierre tras el último hito. epilogo: null = la visita termina en el último hito.
+  // Para un cliente, basta con cambiar aquí los créditos, el cierre y el enlace. Tras cambiar cta.url: herramientas/generar_qr.py.
+  epilogo: {
+    escena: '2019',   // hito cuya escena y luz representan el presente del edificio
+    voz: 'Y así llegamos al presente. El edificio sigue ahí. Lo que ha cambiado es lo que usted ve ahora cuando lo mira.',
+    rigor: 'Ocho hitos con sus fuentes a la vista. Lo pendiente de verificar, señalado. Recreaciones identificadas como tales.',
+    creditos: [['Dirección histórica', 'Juan Antonio Pratdesaba Castro', 'Historia, Universitat de València'], ['Dirección tecnológica', 'Prat-Cas', '']],
+    cierre: ['Este es un estudio conceptual.', 'Su edificio puede ser el siguiente.'],
+    cta: {texto: 'Solicitar una demostración privada', url: 'https://prat-cas.com/juanantonio.html#contacto'},
+    qrTexto: 'Escanéelo desde la pantalla'
+  },
 
   expediente: {
     titulo: 'La Centrifugadora, en datos',

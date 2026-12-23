@@ -109,12 +109,14 @@ const useFiles = c => !!tiempos[c.year] && (!speakable || site.narracion === 'ar
 function stopVoice(){ voiceToken++; clearTimeout(guideTimer); if (speakable) speechSynthesis.cancel();
   if (narrAudio) { narrAudio.onended = narrAudio.ontimeupdate = narrAudio.onerror = null; narrAudio.pause(); } $('voice').textContent = 'Escuchar relato'; hideCaption(); audio.setDuck(false); }
 function narrate(){
+  const c = epi ? PIEZA_EPI : chapters[index];
   stopVoice(); const token = voiceToken;
   // Frase a frase: permite subtítulos y evita que Chrome corte las locuciones largas
-  const parts = chapters[index].voice.split(/(?<=[.!?])\s+/); let k = 0;
+  const parts = c.voice.split(/(?<=[.!?])\s+/); let k = 0;
   const done = () => {
     if (token !== voiceToken) return; hideCaption(); audio.setDuck(false); $('voice').textContent = 'Escuchar relato';
-    if (guided) guideTimer = setTimeout(() => { if (index < chapters.length-1) setChapter(index+1, true); else stopGuide(); }, 1400);
+    if (epi) { guideTimer = setTimeout(mostrarColofon, 900); return; }
+    if (guided) guideTimer = setTimeout(() => { if (index < chapters.length-1) setChapter(index+1, true); else startEpilogue(); }, 1400);
   };
   const step = () => {
     if (token !== voiceToken) return; if (k >= parts.length) return done();
@@ -126,7 +128,7 @@ function narrate(){
     speechSynthesis.speak(u);
   };
   $('voice').textContent = 'Detener relato'; audio.setDuck(true);
-  let textOnly = false; const c = chapters[index];
+  let textOnly = false;
   if (useFiles(c)) {
     unlockNarration(); const starts = tiempos[c.year]; let shown = -1;
     const fallback = () => { if (token !== voiceToken) return; textOnly = true; k = 0; step(); };
@@ -147,8 +149,41 @@ function narrate(){
   }
   step();
 }
-function stopGuide(){ guided = false; stopVoice(); $('auto').textContent = 'Visita guiada'; $('progress').classList.remove('on'); sceneApi?.update(); }
+function stopGuide(){ guided = false; stopVoice(); if (epi) mostrarColofon(); $('auto').textContent = 'Visita guiada'; $('progress').classList.remove('on'); sceneApi?.update(); }
 function startGuide(){ guided = true; $('auto').textContent = 'Detener visita'; $('progress').classList.add('on'); setChapter(0, true); }
+
+/* ---------- Epílogo: regreso al presente y colofón ---------- */
+let epi = false, colofon = false;   // epi: cierre en curso · colofon: panel final a la vista
+const EPI = site.epilogo || null, PIEZA_EPI = EPI && {year:'EPILOGO', voice:EPI.voz};
+const HOY = Math.max(0, EPI ? chapters.findIndex(c => c.year === EPI.escena) : 0);
+const escenaIdx = () => epi ? HOY : index;   // época que se ve: durante el epílogo, el presente del edificio
+function startEpilogue(){
+  if (!EPI) return stopGuide(); if (epi) return;
+  stopVoice(); guided = false; $('auto').textContent = 'Visita guiada'; $('progress').classList.remove('on');
+  epi = true; colofon = false; pintarEpoca(HOY); $('next').disabled = true;
+  $('tag').textContent = 'EPÍLOGO'; animateYear(chapters[index].year, 'HOY'); $('title').textContent = 'El edificio sigue ahí'; $('body').textContent = EPI.voz; $('note').textContent = site.aviso; $('source').hidden = true;
+  if (!enGafas) $('view').scrollIntoView({behavior:reduceMotion ? 'auto' : 'smooth', block:'center'});
+  replay($('chapter'), 'swap'); replay($('flash'), 'go'); audio.whoosh(HOY); sceneApi?.burst(); sceneApi?.update(); sceneApi?.epilogo(1);
+  const token = voiceToken; guideTimer = setTimeout(() => { if (epi && token === voiceToken) narrate(); }, reduceMotion ? 300 : 2200);   // primero vuelve la imagen, después la voz
+}
+function mostrarColofon(){
+  if (!epi || colofon) return; colofon = true; sceneApi?.epilogo(2); if (!enGafas) abrirColofonWeb();
+}
+function abrirColofonWeb(){ $('epilogo').hidden = false; decodificar(site.titulo.join(' ').replace(/\.$/, ''), t => { $('epi-titulo').textContent = t; }, 1300); $('epi-cta').focus({preventScroll:true}); }
+function salirEpilogo(){ if (!epi) return; epi = colofon = false; $('epilogo').hidden = true; $('source').hidden = false; sceneApi?.epilogo(0); }
+// Mismo efecto de decodificación que el año «FUTURO»
+function decodificar(texto, pinta, ms){
+  if (reduceMotion) return pinta(texto); const g = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', t0 = performance.now();
+  const tick = () => { const p = Math.min(1, (performance.now()-t0)/ms), n = Math.floor(p*texto.length); pinta(p < 1 ? [...texto].map((ch, i) => i < n || ch === ' ' ? ch : g[Math.random()*g.length|0]).join('') : texto); if (p < 1) setTimeout(tick, 45); }; tick();
+}
+if (EPI) {
+  $('epi-titulo').textContent = site.titulo.join(' ').replace(/\.$/, ''); $('epi-rigor').textContent = EPI.rigor; $('epi-aviso').textContent = site.avisoLargo.split('. ')[0]+'.';
+  for (const [rol, quien, detalle] of EPI.creditos) { const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = rol; b.textContent = quien; if (detalle) { const m = document.createElement('small'); m.textContent = detalle; b.append(m); } d.append(a, b); $('epi-creditos').append(d); }
+  const fuerte = document.createElement('b'); fuerte.textContent = EPI.cierre[1]; $('epi-cierre').append(EPI.cierre[0], fuerte);
+  if (EPI.cta?.url) { $('epi-cta').href = EPI.cta.url; $('epi-cta').textContent = EPI.cta.texto; $('epi-qr').querySelector('img').alt = 'Código QR para abrir '+EPI.cta.url; $('epi-qr').querySelector('figcaption').textContent = EPI.qrTexto; } else { $('epi-cta').remove(); $('epi-qr').remove(); }
+  $('epi-inicio').onclick = () => { setChapter(0); $('splash').classList.remove('hide'); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('epilogo').hidden) setChapter(index); });
+}
 
 /* ---------- Transiciones del panel ---------- */
 let yearAnim;
@@ -184,27 +219,32 @@ function setBackdrop(c){
 }
 const avisoDe = c => c.imagenAviso || site.avisoIA;
 function openLightbox(){
-  const c = chapters[index]; if (!c.imagen) return;
+  const c = chapters[escenaIdx()]; if (!c.imagen) return;
   const lv = $('lb-v'); lv.hidden = !c.pelicula; $('lb-img').hidden = !!c.pelicula; if (c.pelicula) { lv.src = c.pelicula; lv.play().catch(() => {}); }
   $('lb-img').src = c.imagen; $('lb-img').alt = c.imagenPie; $('lb-cap').textContent = c.year+' · '+c.imagenPie; $('lb-ia').textContent = avisoDe(c);
   $('lightbox').hidden = false; $('lb-close').focus();
 }
 function closeLightbox(){ $('lb-v').pause(); $('lightbox').hidden = true; $('bd-label').focus(); }
 
-function setChapter(i, read = false){
-  const prev = index; index = Math.max(0, Math.min(chapters.length-1, i)); const c = chapters[index], m = moodOf(index);
-  stopVoice();
-  const root = document.documentElement.style;
+// Color, filtro, fondo y música de una época
+function pintarEpoca(i){
+  const c = chapters[i], m = moodOf(i), root = document.documentElement.style;
   root.setProperty('--accent', c.color); root.setProperty('--sepia', m.sepia); root.setProperty('--sat', m.sat); root.setProperty('--bright', m.bright);
+  setBackdrop(c); audio.mood(i);
+}
+function setChapter(i, read = false){
+  salirEpilogo();
+  const prev = index; index = Math.max(0, Math.min(chapters.length-1, i)); const c = chapters[index];
+  stopVoice();
+  pintarEpoca(index);
   for (const key of ['tag', 'title', 'body', 'note']) $(key).textContent = c[key];
   animateYear(chapters[prev].year, c.year);
   $('source').href = c.source; $('range').value = index; $('count').textContent = (index+1)+' / '+chapters.length;
-  $('prev').disabled = index === 0; $('next').disabled = index === chapters.length-1;
+  $('prev').disabled = index === 0; const fin = index === chapters.length-1; $('next').disabled = fin && !EPI; $('next').textContent = fin && EPI ? 'Finalizar visita' : 'Siguiente →'; $('next').classList.toggle('fin', fin && !!EPI);
   [...$('ticks').children].forEach((el, k) => el.classList.toggle('active', k === index));
   $('progress').firstElementChild.style.width = ((index+1)/chapters.length*100)+'%';
-  setBackdrop(c);
   if (prev !== index || read) { replay($('chapter'), 'swap'); replay($('flash'), 'go'); audio.whoosh(index); sceneApi?.burst(); }
-  audio.mood(index); sceneApi?.update();
+  sceneApi?.update();
   if (read || guided) narrate();
 }
 
@@ -236,9 +276,10 @@ function applySite(){
 }
 applySite();
 
+function avanzar(){ if (index === chapters.length-1 && EPI) { audio.init(); unlockNarration(); startEpilogue(); } else setChapter(index+1); }
 chapters.forEach((c, i) => { const b = document.createElement('button'); b.textContent = c.year; b.onclick = () => setChapter(i); $('ticks').append(b); });
 $('range').oninput = e => setChapter(+e.target.value);
-$('prev').onclick = () => setChapter(index-1); $('next').onclick = () => setChapter(index+1);
+$('prev').onclick = () => setChapter(index-1); $('next').onclick = avanzar;
 $('voice').onclick = () => { audio.init(); unlockNarration(); if ($('voice').textContent === 'Detener relato') stopGuide(); else narrate(); };
 $('auto').onclick = () => { audio.init(); unlockNarration(); if (guided) stopGuide(); else startGuide(); };
 $('spin').onclick = () => { spinning = !spinning; $('spin').textContent = spinning ? 'Pausar giro' : 'Reanudar giro'; };
@@ -252,7 +293,7 @@ $('start-guided').onclick = () => { unlockNarration(); closeSplash(); startGuide
 $('start-free').onclick = () => { unlockNarration(); closeSplash(); setChapter(index); };
 document.addEventListener('keydown', e => {
   if (!$('lightbox').hidden) { if (e.key === 'Escape') closeLightbox(); return; }
-  if (!$('splash').classList.contains('hide')) return;
+  if (!$('splash').classList.contains('hide') || !$('epilogo').hidden) return;
   if (e.target.tagName === 'INPUT') return;
   if (e.key === 'ArrowRight') setChapter(index+1); else if (e.key === 'ArrowLeft') setChapter(index-1);
 });
@@ -511,7 +552,7 @@ function init3D(T){
   // Ventana 2: la ficha del tiempo con su línea temporal y controles
   const winCard = makeWindow(.68, .82); const ci = winCard.userData.inner;
   const card = panel(ci, .62, .56, 1000, 896, null, (ctx, cv) => {
-    base(ctx, cv); const c = chapters[index]; ctx.fillStyle = c.color; ctx.font = 'bold 30px sans-serif'; ctx.fillText(c.tag, 44, 64);
+    base(ctx, cv); const c = chapters[escenaIdx()]; ctx.fillStyle = c.color; ctx.font = 'bold 30px sans-serif'; ctx.fillText(c.tag, 44, 64);
     ctx.font = '100px sans-serif'; ctx.fillText(c.year, 44, 180); ctx.fillStyle = '#fff'; ctx.font = 'bold 50px sans-serif';
     let y = textWrap(ctx, c.title, 44, 252, 912, 58)+20; ctx.font = '36px sans-serif'; ctx.fillStyle = '#e2eaf5'; y = textWrap(ctx, c.body, 44, y, 912, 48)+24;
     ctx.fillStyle = '#b6c7d9'; ctx.font = '25px sans-serif'; textWrap(ctx, c.note, 44, y, 912, 34);
@@ -522,18 +563,18 @@ function init3D(T){
     chapters.forEach((c, i) => { const x = 80+i*1080/Math.max(1, chapters.length-1); ctx.fillStyle = i === index ? c.color : '#a5b4c9'; ctx.beginPath(); ctx.arc(x, 76, i === index ? 15 : 7, 0, Math.PI*2); ctx.fill(); ctx.font = i === index ? 'bold 23px sans-serif' : '22px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(c.year, x, 125); });
     ctx.textAlign = 'left';
   }); slider.position.set(0, -.205, 0);
-  function button(label, i, fn){
-    const p = panel(ci, .114, .046, 456, 184, fn, (ctx, cv) => { base(ctx, cv); ctx.fillStyle = '#dbf266'; ctx.font = 'bold 44px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(label, 228, 108); ctx.textAlign = 'left'; });
+  function button(label, i, fn){   // label: texto o función que lo devuelve
+    const p = panel(ci, .114, .046, 456, 184, fn, (ctx, cv) => { base(ctx, cv); ctx.fillStyle = '#dbf266'; ctx.font = 'bold 44px sans-serif'; ctx.textAlign = 'center'; const l = typeof label === 'function' ? label() : label; if (l.length > 9) ctx.font = 'bold 37px sans-serif'; ctx.fillText(l, 228, 108); ctx.textAlign = 'left'; });
     p.position.set(-.2535+i*.12675, -.29, 0); buttons.push(p); return p;
   }
-  button('Anterior', 0, () => setChapter(index-1)); button('Siguiente', 1, () => setChapter(index+1));
+  button('Anterior', 0, () => setChapter(index-1)); const bSig = button(() => index === chapters.length-1 && EPI ? 'Finalizar visita' : 'Siguiente', 1, avanzar);
   button('Relato', 2, () => { audio.init(); if ($('voice').textContent === 'Detener relato') stopGuide(); else narrate(); });
   button('Recolocar', 3, () => { needLayout = true; }); button('Salir', 4, () => xrSession?.end());
 
   // Ventana 3: cartela con el pie y el aviso de la escena que rodea a la persona
   const winPhoto = makeWindow(.6, .17);
   const photo = panel(winPhoto.userData.inner, .57, .14, 1140, 280, null, (ctx, cv) => {
-    base(ctx, cv); const c = chapters[index]; if (!c.imagen) return;
+    base(ctx, cv); const c = chapters[escenaIdx()]; if (!c.imagen) return;
     ctx.fillStyle = '#e2eaf5'; ctx.font = '38px sans-serif'; textWrap(ctx, c.year+' · '+c.imagenPie, 40, 74, 1060, 50);
     ctx.fillStyle = '#ffd27a'; ctx.font = 'bold 27px sans-serif'; textWrap(ctx, avisoDe(c), 40, 196, 1060, 36);
   });
@@ -543,7 +584,7 @@ function init3D(T){
   const marco = new T.Mesh(new T.PlaneGeometry(.624, .3615), new T.MeshBasicMaterial({color:0x0b1423})); marco.position.z = -.004; cine.add(marco); winPhoto.userData.inner.add(cine);
   const pelis = {}; let peli = null;
   function updateCine(){
-    const c = env.visible ? chapters[index] : {}, src = c.pelicula;
+    const c = env.visible ? chapters[escenaIdx()] : {}, src = c.pelicula;
     if (src && !pelis[src]) { const v = document.createElement('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'auto'; v.src = src; pelis[src] = {v, tex:null, t:-1}; }
     const want = src ? pelis[src] : null;
     if (want !== peli) { peli?.v.pause(); peli = want; cine.visible = false; if (peli) { peli.v.currentTime = 0; peli.v.play().catch(() => {}); } }
@@ -552,6 +593,48 @@ function init3D(T){
     if (cine.material.map !== peli.tex) { cine.material.map = peli.tex; cine.material.needsUpdate = true; }
     if (peli.v.currentTime !== peli.t) { peli.t = peli.v.currentTime; peli.tex.needsUpdate = true; } cine.visible = true;
   }
+
+  // Ventana 4: colofón. El QR sirve a quien sigue la visita en una pantalla; quien lleva las gafas usa el botón.
+  let epiFase = 0, epiT = 0, epiTitulo = '', pedirDemo = false; const epiDe = new T.Vector3(), epiA = new T.Vector3();
+  const winEpi = makeWindow(.98, .84), qrImg = new Image(); winEpi.visible = false;
+  const colofonP = panel(winEpi.userData.inner, .94, .66, 1504, 1056, null, (ctx, cv) => {
+    base(ctx, cv); if (!EPI) return; const cx = 752; ctx.textAlign = 'center';
+    ctx.fillStyle = '#f4f6fb'; ctx.font = '300 84px sans-serif'; ctx.fillText(epiTitulo.toUpperCase(), cx, 122);
+    ctx.fillStyle = '#b9c9dd'; ctx.font = '32px sans-serif'; ctx.fillText(site.lugar+' · '+site.periodo, cx, 176);
+    ctx.fillStyle = '#d5dfec'; ctx.font = '32px sans-serif'; textWrap(ctx, EPI.rigor, cx, 246, 1180, 44);
+    ctx.strokeStyle = '#d9a36b88'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(130, 344); ctx.lineTo(1374, 344); ctx.stroke();
+    ctx.textAlign = 'left'; let y = 410; const conQR = qrImg.complete && qrImg.naturalWidth;
+    for (const [rol, quien, det] of EPI.creditos) { ctx.fillStyle = '#d9a36b'; ctx.font = 'bold 26px sans-serif'; ctx.fillText(rol.toUpperCase(), 130, y); ctx.fillStyle = '#f4f6fb'; ctx.font = '40px sans-serif'; ctx.fillText(quien, 130, y+50); if (det) { ctx.fillStyle = '#b9c9dd'; ctx.font = '30px sans-serif'; ctx.fillText(det, 130, y+92); } y += det ? 160 : 118; }
+    if (conQR) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(1080, 384, 294, 294, 18); ctx.fill(); ctx.drawImage(qrImg, 1080, 384, 294, 294); ctx.fillStyle = '#b9c9dd'; ctx.font = '23px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(EPI.qrTexto, 1227, 714); }
+    ctx.textAlign = 'center'; ctx.fillStyle = '#b9c9dd'; ctx.font = '32px sans-serif'; ctx.fillText(EPI.cierre[0], cx, 812); ctx.fillStyle = '#e6d3bd'; ctx.font = 'italic 58px Georgia, serif'; ctx.fillText(EPI.cierre[1], cx, 884);
+    ctx.fillStyle = '#8d9bb1'; ctx.font = '23px sans-serif'; textWrap(ctx, site.avisoLargo.split('. ')[0]+'.', cx, 966, 1240, 32); ctx.textAlign = 'left';
+  }); colofonP.position.set(0, .06, 0);
+  const pintaColofon = () => { const d = colofonP.userData; d.draw(d.ctx, d.cv); d.tex.needsUpdate = true; };
+  if (EPI?.cta?.url) { qrImg.onload = pintaColofon; qrImg.src = 'assets/qr-contacto.png'; }
+  function botonEpi(label, x, w, fuerte, fn){
+    const p = panel(winEpi.userData.inner, w, .07, Math.round(w*2400), 168, () => { if (winEpi.visible) fn(); }, (ctx, cv) => { base(ctx, cv); if (fuerte) { ctx.fillStyle = '#dbf266'; ctx.beginPath(); ctx.roundRect(4, 4, cv.width-8, cv.height-8, 22); ctx.fill(); } ctx.fillStyle = fuerte ? '#10243a' : '#dbf266'; ctx.font = 'bold 46px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(label, cv.width/2, 100); ctx.textAlign = 'left'; });
+    p.position.set(x, -.335, 0); buttons.push(p);
+  }
+  if (EPI?.cta?.url) botonEpi(EPI.cta.texto, -.2, .46, true, () => { pedirDemo = true; xrSession?.end(); });
+  botonEpi('Volver al inicio', .155, .21, false, () => startGuide()); botonEpi('Salir', .37, .18, false, () => xrSession?.end());
+  // 0: visita · 1: regreso al presente · 2: colofón a la vista
+  function epilogo(f){
+    if (f === 0 && epiFase) { winCard.visible = true; winEpi.visible = false; needLayout = true; }
+    if (f === 1) { winCard.visible = winEpi.visible = false; epiT = 0; epiDe.copy(winModel.position); epiA.copy(headPosBase).addScaledVector(fwdBase, 1.25); epiA.y = headPosBase.y-.36; }
+    if (f === 2) { winEpi.visible = true; epiT = 0; epiDe.copy(winModel.position); const r = new T.Vector3(-fwdBase.z, 0, fwdBase.x);
+      epiA.copy(headPosBase).addScaledVector(fwdBase, 1.25).addScaledVector(r, -.62); epiA.y = headPosBase.y-.36;
+      winEpi.position.copy(headPosBase).addScaledVector(fwdBase, 1.2).addScaledVector(r, .36); winEpi.position.y = headPosBase.y+.02; winEpi.lookAt(headPosBase.x, winEpi.position.y, headPosBase.z);
+      winPhoto.position.copy(headPosBase).addScaledVector(fwdBase, 1.15).addScaledVector(r, .62); winPhoto.position.y = headPosBase.y-.58; winPhoto.lookAt(headPosBase.x, headPosBase.y-.4, headPosBase.z);
+      decodificar(site.titulo.join(' ').replace(/\.$/, ''), t => { epiTitulo = t; pintaColofon(); }, 1300); }
+    epiFase = f;
+  }
+  function updateEpi(dt){
+    const e = epiFase ? Math.min(1, (epiEsc ?? 0)+dt*.5) : Math.max(0, (epiEsc ?? 0)-dt); epiEsc = e;
+    if (env.visible) modelAnchor.scale.setScalar(1+.22*e*e*(3-2*e));   // la maqueta se acerca y crece un poco
+    if (!epiFase || epiT >= 1) return; epiT = Math.min(1, epiT+dt/(reduceMotion ? .1 : epiFase === 1 ? 3 : 1.6)); const k = epiT*epiT*(3-2*epiT);
+    winModel.position.lerpVectors(epiDe, epiA, k); winModel.lookAt(headPosBase.x, winModel.position.y, headPosBase.z);
+  }
+  let epiEsc = 0; const headPosBase = new T.Vector3(), fwdBase = new T.Vector3(0, 0, -1);
 
   /* ---------- Entorno envolvente ----------
      RV: la escena de la época ocupa el campo de visión y su color se prolonga alrededor (cúpula y suelo).
@@ -643,7 +726,7 @@ function init3D(T){
   function pararEscenas(){ for (const e of Object.values(escenas)) e.video?.pause(); }
   let panoK = 0;
   function updateEnv(dt){
-    if (!env.visible) return; const c = chapters[index], want = c.globo ? null : escena(c), dm = dome.material;
+    if (!env.visible) return; const c = chapters[escenaIdx()], want = c.globo ? null : escena(c), dm = dome.material;
     escena(chapters[index+1]); if (capGlobo && index >= chapters.indexOf(capGlobo)-1) crearGlobo();   // precarga de la siguiente
     U.t.value = clock; U.borde.value.set(c.color);
     if (want !== actual) {
@@ -683,18 +766,18 @@ function init3D(T){
   function layoutWindows(fixed){
     if (fixed) { headPos.set(0, 0, 0); headDir.set(0, 0, -1); } else { const xrCam = renderer.xr.getCamera(); xrCam.getWorldPosition(headPos); xrCam.getWorldDirection(headDir); }
     fwd.set(headDir.x, 0, headDir.z); if (fwd.lengthSq() < 1e-4) fwd.set(0, 0, -1); fwd.normalize(); right.set(-fwd.z, 0, fwd.x);
-    env.position.copy(headPos); env.rotation.y = Math.atan2(-fwd.x, -fwd.z);
-    placeWindow(winModel, 1.4, -.05, -.4); placeWindow(winCard, 1.05, .78, -.14); placeWindow(winPhoto, 1.1, -.86, -.42);
+    headPosBase.copy(headPos); fwdBase.copy(fwd); env.position.copy(headPos); env.rotation.y = Math.atan2(-fwd.x, -fwd.z);
+    placeWindow(winModel, 1.4, -.05, -.4); placeWindow(winCard, 1.05, .78, -.14); placeWindow(winPhoto, 1.1, -.86, -.42); if (epiFase) epilogo(epiFase);
   }
   function update(){
-    const c = chapters[index], m = moodOf(index);
+    const c = chapters[escenaIdx()], m = moodOf(escenaIdx());
     accent.color.set(c.color); waveMat.color.set(c.color); lines.color.set(c.color);
     brick.color.set(m.brick ?? 0xc19a6b); roofTop.color.set(m.verde ? 0x5f8f46 : 0x6d625c);
     trees.visible = !!m.verde; if (portico) portico.visible = !!m.verde; garden.color.set(m.verde ? 0x5f8f46 : 0x7a6a55); tiles.color.set(m.verde ? 0xb2614a : 0x9e5a45);
     const aspect = $('view').clientWidth/Math.max(1, $('view').clientHeight), k = renderer.xr.isPresenting ? 1 : aspect < 1.1 ? 1.6 : aspect < 1.5 ? 1.35 : 1;
     if (plan) { camTarget.set(0, 8.4, 1.6).multiplyScalar(k*fit); lookTarget.set(0, 0, 0); lines.color.set(0xe6f3ff); lines.opacity = .95; }
     else { camTarget.set(...m.cam).multiplyScalar(k*fit); lookTarget.set(...m.look); lines.opacity = .38; }
-    for (const p of [card, slider, photo]) { const d = p.userData; d.draw(d.ctx, d.cv); d.tex.needsUpdate = true; }
+    for (const p of [card, slider, photo, bSig]) { const d = p.userData; d.draw(d.ctx, d.cv); d.tex.needsUpdate = true; }
     winPhoto.visible = !!c.imagen;
   }
   function burst(){ bump = 1; waveT = 0; }
@@ -708,7 +791,7 @@ function init3D(T){
     $('spin').textContent = spinning ? 'Pausar giro' : 'Reanudar giro'; update();
   }
 
-  function hit(controller, list = clickables){ rot.identity().extractRotation(controller.matrixWorld); raycaster.ray.origin.setFromMatrixPosition(controller.matrixWorld); raycaster.ray.direction.set(0, 0, -1).applyMatrix4(rot); return raycaster.intersectObjects(list, false)[0]; }
+  function hit(controller, list = clickables){ rot.identity().extractRotation(controller.matrixWorld); raycaster.ray.origin.setFromMatrixPosition(controller.matrixWorld); raycaster.ray.direction.set(0, 0, -1).applyMatrix4(rot); return raycaster.intersectObjects(list.filter(o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }), false)[0]; }
   const controls = [];
   for (let i = 0; i < 2; i++) {
     const c = renderer.xr.getController(i); scene.add(c); controls.push(c);
@@ -737,7 +820,7 @@ function init3D(T){
       await renderer.xr.setSession(xrSession); modelAnchor.add(world); world.scale.setScalar(.155/fit); world.position.set(0, 0, 0); grid.visible = false; needLayout = true; modoEntorno(mode); enGafas = true; $('bd-v').pause();
       startGuide(); // al entrar empieza la visita guiada; «Relato» la detiene
       scene.background = mode === 'immersive-vr' ? new T.Color(0x091324) : null; renderer.setClearColor(0x091324, mode === 'immersive-vr' ? 1 : 0);
-      xrSession.addEventListener('end', () => { xrSession = null; exhibit.visible = env.visible = false; enGafas = false; dustMat.size = polvo; pararEscenas(); if (document.body.classList.contains('gafas')) $('splash').classList.remove('hide'); scene.add(world); world.scale.setScalar(1); world.position.set(0, 0, 0); grid.visible = true; scene.background = null; renderer.setClearColor(0, 0); controls.forEach(c => { c.userData.drag = false; c.userData.grab = null; }); resize(); stopGuide(); }, {once:true});
+      xrSession.addEventListener('end', () => { xrSession = null; exhibit.visible = env.visible = false; enGafas = false; dustMat.size = polvo; pararEscenas(); const demo = pedirDemo; pedirDemo = false; if (!demo) { if (epi) setChapter(0); if (document.body.classList.contains('gafas')) $('splash').classList.remove('hide'); } scene.add(world); world.scale.setScalar(1); world.position.set(0, 0, 0); grid.visible = true; scene.background = null; renderer.setClearColor(0, 0); controls.forEach(c => { c.userData.drag = false; c.userData.grab = null; }); resize(); stopGuide(); if (demo) abrirColofonWeb(); }, {once:true});
     } catch (e) { $('status').textContent = 'No se pudo iniciar la sesión XR: '+e.message; xrMsg('No se ha podido entrar: '+e.message); }
   }
   Promise.all([['vr', 'immersive-vr'], ['mr', 'immersive-ar']].map(async ([id, mode]) => {
@@ -750,7 +833,7 @@ function init3D(T){
 
   let time = 0, clock = 0; const hovered = new Set(), tmpV = new T.Vector3(), tmpD = new T.Vector3();
   renderer.setAnimationLoop(t => {
-    const dt = Math.min(.05, (t-time)/1000 || 0); time = t; clock += dt; const m = moodOf(index);
+    const dt = Math.min(.05, (t-time)/1000 || 0); time = t; clock += dt; const m = moodOf(escenaIdx());
     // Interpolación suave hacia la época actual
     const kk = 1-Math.exp(-dt*1.8);
     for (const [key, target] of [['net', m.net], ['pulse', m.pulse], ['rain', m.rain], ['winI', m.winI], ['sunI', m.sunI], ['fillI', m.fillI], ['flicker', m.flicker]]) live[key] += (target-live[key])*kk;
@@ -774,7 +857,7 @@ function init3D(T){
     if (bump > 0) bump = Math.max(0, bump-dt*1.6); building.scale.setScalar(1+.03*Math.sin(bump*Math.PI));
     if (waveT < 1) { waveT = Math.min(1, waveT+dt*.9); wave.scale.setScalar(fit*(1+waveT*.55)); waveMat.opacity = (1-waveT)*.9; }
     if (spinning && !down) angle += dt*.15; building.rotation.y = angle;
-    updateEnv(dt); updateCine();
+    updateEnv(dt); updateCine(); updateEpi(dt);
     if (renderer.xr.isPresenting) {
       hovered.clear();
       for (const c of controls) {
@@ -789,9 +872,9 @@ function init3D(T){
         const h = hit(c, [...clickables, ...grabbables.filter(x => x.userData.grab)]); if (h) hovered.add(h.object);
         if (c.userData.drag && h?.object === slider) { const i = Math.round(T.MathUtils.clamp((h.uv.x-.065)/.87, 0, 1)*(chapters.length-1)); if (i !== index) setChapter(i); }
       }
-      for (const b of [...buttons, slider, winModel.userData.handle, winCard.userData.handle, winPhoto.userData.handle]) b.scale.setScalar(T.MathUtils.lerp(b.scale.x, hovered.has(b) ? 1.06 : 1, .3));
+      for (const b of [...buttons, slider, winModel.userData.handle, winCard.userData.handle, winPhoto.userData.handle, winEpi.userData.handle]) b.scale.setScalar(T.MathUtils.lerp(b.scale.x, hovered.has(b) ? 1.06 : 1, .3));
       // Flotación suave de cada ventana
-      winModel.userData.inner.position.y = Math.sin(clock*.8)*.004; winCard.userData.inner.position.y = Math.sin(clock*.8+1.7)*.004; winPhoto.userData.inner.position.y = Math.sin(clock*.8+3.1)*.004;
+      winModel.userData.inner.position.y = Math.sin(clock*.8)*.004; winCard.userData.inner.position.y = Math.sin(clock*.8+1.7)*.004; winPhoto.userData.inner.position.y = Math.sin(clock*.8+3.1)*.004; winEpi.userData.inner.position.y = Math.sin(clock*.8+4.4)*.004;
     } else {
       if (preview) { camera.position.set(0, 0, 0); camera.lookAt(-.1, -.12, -1.2); renderer.render(scene, camera); return; }
       // Plano de cámara por época con ligera deriva
@@ -807,6 +890,6 @@ function init3D(T){
   const preview = new URLSearchParams(location.search).has('vistaRV');
   if (preview) { modelAnchor.add(world); world.scale.setScalar(.155/fit); grid.visible = false; layoutWindows(true); exhibit.visible = true; modoEntorno(new URLSearchParams(location.search).get('vistaRV') === 'mr' ? 'immersive-ar' : 'immersive-vr'); camera.fov = 84; camera.updateProjectionMatrix(); }
   const caption = text => { subText = text; const d = subtitle.userData; d.draw(d.ctx, d.cv); d.tex.needsUpdate = true; };
-  sceneApi = {update, burst, blueprint, caption, reset:() => { angle = plan ? 0 : .45; }}; update();
+  sceneApi = {update, burst, blueprint, caption, epilogo, reset:() => { angle = plan ? 0 : .45; }}; update();
   $('status').textContent = 'Visor 3D activo. Arrastra la maqueta para girarla. En Meta Quest abre esta página por HTTPS y selecciona RV o realidad mixta si está disponible.';
 }

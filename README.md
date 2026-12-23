@@ -1,6 +1,6 @@
 # La Centrifugadora · Experiencia patrimonial inmersiva
 
-> **Versión v1.8.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
+> **Versión v1.9.** Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La página lleva `noindex` para que no aparezca en buscadores.
 
 Experiencia web independiente para Meta Quest y navegador convencional (WebXR + Three.js + hosting estático). No requiere APK, cuenta ni backend. La maqueta representa la volumetría exterior simplificada del edificio (cuatro naves paralelas a dos aguas con teja y lucernarios, fachada de ladrillo con pilastras y arcos rebajados, porche de entrada, patio y jardín); no representa la distribución interior.
 
@@ -50,6 +50,7 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - historia.js: ocho hitos, narración, cautelas y fuentes.
 - config.js: identidad, créditos y maqueta del edificio.
 - ficha.js: expediente de datos públicos.
+- assets/qr-contacto.svg y .png: código QR del epílogo, con la dirección de `epilogo.cta.url`.
 - assets/qr.svg y assets/qr.png: código QR con la dirección de la web (portada e impresión). Se regeneran con `herramientas/generar_qr.py`; hay que hacerlo si se renombra el repositorio, porque la dirección de GitHub Pages cambia.
 - assets/voz/: narración por hito (`1905.mp3` … `futuro.mp3`) y `tiempos.json` con el inicio de cada frase para los subtítulos. Voz sintética generada con Chatterbox Multilingual V3 (`herramientas/generar_voz_chatterbox.py`, admite voz de referencia); `herramientas/generar_voz.py` (Piper) queda como alternativa básica.
 - assets/video/: escenas en bucle optimizadas para web; las «-3d» (para las gafas) llevan la imagen arriba y su mapa de profundidad debajo.
@@ -68,6 +69,12 @@ Ejecutar python3 -m http.server 8080 y abrir http://localhost:8080. Para Quest s
 - Una versión personalizada para una empresa (marca, contenidos institucionales) debe acordarse con ella. La versión actual no incluye logotipos ni información interna.
 
 ## Registro de cambios
+
+### v1.9 · 2026-12-23
+- Epílogo: al terminar FUTURO, la visita vuelve al edificio de hoy, se oye una frase de cierre y aparece un colofón con los créditos, el rigor de las fuentes y el contacto. Automático en la visita guiada; con el botón «Finalizar visita» en la exploración libre.
+- En las gafas, el colofón es una ventana con «Solicitar una demostración privada» (sale de la sesión y deja el enlace a mano), «Volver al inicio» y «Salir». Su QR es para quien sigue la visita en una pantalla.
+- Todo el cierre se configura en `config.js` (`epilogo`); los scripts de voz y de QR ya lo incluyen.
+- Los mandos ya no pueden pulsar ventanas ocultas.
 
 ### v1.8 · 2026-12-22
 - Escenas con relieve 3D real en las gafas (1905 a 2019): personas, vehículos y edificios a distintas distancias, calculadas fotograma a fotograma.
