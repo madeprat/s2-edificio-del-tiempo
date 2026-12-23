@@ -169,7 +169,7 @@ function startEpilogue(){
 function mostrarColofon(){
   if (!epi || colofon) return; colofon = true; sceneApi?.epilogo(2); if (!enGafas) abrirColofonWeb();
 }
-function abrirColofonWeb(){ $('epilogo').hidden = false; decodificar(site.titulo.join(' ').replace(/\.$/, ''), t => { $('epi-titulo').textContent = t; }, 1300); $('epi-cta').focus({preventScroll:true}); }
+function abrirColofonWeb(){ $('epilogo').hidden = false; decodificar(site.titulo.join(' ').replace(/\.$/, ''), t => { $('epi-titulo').textContent = t; }, 1300); ($('epi-cta') || $('epi-inicio')).focus({preventScroll:true}); }
 function salirEpilogo(){ if (!epi) return; epi = colofon = false; $('epilogo').hidden = true; $('source').hidden = false; sceneApi?.epilogo(0); }
 // Mismo efecto de decodificación que el año «FUTURO»
 function decodificar(texto, pinta, ms){
@@ -180,7 +180,7 @@ if (EPI) {
   $('epi-titulo').textContent = site.titulo.join(' ').replace(/\.$/, ''); $('epi-rigor').textContent = EPI.rigor; $('epi-aviso').textContent = site.avisoLargo.split('. ')[0]+'.';
   for (const [rol, quien, detalle] of EPI.creditos) { const d = document.createElement('div'), a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = rol; b.textContent = quien; if (detalle) { const m = document.createElement('small'); m.textContent = detalle; b.append(m); } d.append(a, b); $('epi-creditos').append(d); }
   const fuerte = document.createElement('b'); fuerte.textContent = EPI.cierre[1]; $('epi-cierre').append(EPI.cierre[0], fuerte);
-  if (EPI.cta?.url) { $('epi-cta').href = EPI.cta.url; $('epi-cta').textContent = EPI.cta.texto; $('epi-qr').querySelector('img').alt = 'Código QR para abrir '+EPI.cta.url; $('epi-qr').querySelector('figcaption').textContent = EPI.qrTexto; } else { $('epi-cta').remove(); $('epi-qr').remove(); }
+  if (EPI.cta?.url) { $('epi-cta').href = EPI.cta.url; $('epi-cta').textContent = EPI.cta.texto; $('epi-qr').querySelector('img').src = 'assets/qr-contacto.svg'; $('epi-qr').querySelector('img').alt = 'Código QR para abrir '+EPI.cta.url; $('epi-qr').querySelector('figcaption').textContent = EPI.qrTexto; } else { $('epi-cta').remove(); $('epi-qr').remove(); }
   $('epi-inicio').onclick = () => { setChapter(0); $('splash').classList.remove('hide'); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('epilogo').hidden) setChapter(index); });
 }
@@ -603,8 +603,8 @@ function init3D(T){
     ctx.fillStyle = '#b9c9dd'; ctx.font = '32px sans-serif'; ctx.fillText(site.lugar+' · '+site.periodo, cx, 176);
     ctx.fillStyle = '#d5dfec'; ctx.font = '32px sans-serif'; textWrap(ctx, EPI.rigor, cx, 246, 1180, 44);
     ctx.strokeStyle = '#d9a36b88'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(130, 344); ctx.lineTo(1374, 344); ctx.stroke();
-    ctx.textAlign = 'left'; let y = 410; const conQR = qrImg.complete && qrImg.naturalWidth;
-    for (const [rol, quien, det] of EPI.creditos) { ctx.fillStyle = '#d9a36b'; ctx.font = 'bold 26px sans-serif'; ctx.fillText(rol.toUpperCase(), 130, y); ctx.fillStyle = '#f4f6fb'; ctx.font = '40px sans-serif'; ctx.fillText(quien, 130, y+50); if (det) { ctx.fillStyle = '#b9c9dd'; ctx.font = '30px sans-serif'; ctx.fillText(det, 130, y+92); } y += det ? 160 : 118; }
+    const conQR = qrImg.complete && qrImg.naturalWidth, cx0 = conQR ? 130 : cx; ctx.textAlign = conQR ? 'left' : 'center'; let y = 410;
+    for (const [rol, quien, det] of EPI.creditos) { ctx.fillStyle = '#d9a36b'; ctx.font = 'bold 26px sans-serif'; ctx.fillText(rol.toUpperCase(), cx0, y); ctx.fillStyle = '#f4f6fb'; ctx.font = '40px sans-serif'; ctx.fillText(quien, cx0, y+50); if (det) { ctx.fillStyle = '#b9c9dd'; ctx.font = '30px sans-serif'; ctx.fillText(det, cx0, y+92); } y += det ? 160 : 118; }
     if (conQR) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(1080, 384, 294, 294, 18); ctx.fill(); ctx.drawImage(qrImg, 1080, 384, 294, 294); ctx.fillStyle = '#b9c9dd'; ctx.font = '23px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(EPI.qrTexto, 1227, 714); }
     ctx.textAlign = 'center'; ctx.fillStyle = '#b9c9dd'; ctx.font = '32px sans-serif'; ctx.fillText(EPI.cierre[0], cx, 812); ctx.fillStyle = '#e6d3bd'; ctx.font = 'italic 58px Georgia, serif'; ctx.fillText(EPI.cierre[1], cx, 884);
     ctx.fillStyle = '#8d9bb1'; ctx.font = '23px sans-serif'; textWrap(ctx, site.avisoLargo.split('. ')[0]+'.', cx, 966, 1240, 32); ctx.textAlign = 'left';
@@ -616,7 +616,7 @@ function init3D(T){
     p.position.set(x, -.335, 0); buttons.push(p);
   }
   if (EPI?.cta?.url) botonEpi(EPI.cta.texto, -.2, .46, true, () => { pedirDemo = true; xrSession?.end(); });
-  botonEpi('Volver al inicio', .155, .21, false, () => startGuide()); botonEpi('Salir', .37, .18, false, () => xrSession?.end());
+  const conCta = !!EPI?.cta?.url; botonEpi('Volver al inicio', conCta ? .155 : -.1, .21, false, () => startGuide()); botonEpi('Salir', conCta ? .37 : .115, .18, false, () => xrSession?.end());
   // 0: visita · 1: regreso al presente · 2: colofón a la vista
   function epilogo(f){
     if (f === 0 && epiFase) { winCard.visible = true; winEpi.visible = false; needLayout = true; }

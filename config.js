@@ -1,7 +1,7 @@
 // Configuración del edificio. Para crear otra experiencia, edita este archivo,
 // historia.js (hitos) y ficha.js (datos públicos). El motor (app.js) no se toca.
 export const site = {
-  version: 'v1.9',
+  version: 'v1.9.1',
   // Frase única de independencia (aparece una vez en la portada y en el pie).
   aviso: 'Proyecto independiente basado en fuentes públicas',
   avisoLargo: 'Proyecto independiente basado en fuentes públicas, sin vinculación con las empresas mencionadas. La maqueta y la ambientación de cada época son recreaciones libres.',
@@ -39,9 +39,8 @@ export const site = {
     voz: 'Y así llegamos al presente. El edificio sigue ahí. Lo que ha cambiado es lo que usted ve ahora cuando lo mira.',
     rigor: 'Ocho hitos con sus fuentes a la vista. Lo pendiente de verificar, señalado. Recreaciones identificadas como tales.',
     creditos: [['Dirección histórica', 'Juan Antonio Pratdesaba Castro', 'Historia, Universitat de València'], ['Dirección tecnológica', 'Prat-Cas', '']],
-    cierre: ['Este es un estudio conceptual.', 'Su edificio puede ser el siguiente.'],
-    cta: {texto: 'Solicitar una demostración privada', url: 'https://prat-cas.com/juanantonio.html#contacto'},
-    qrTexto: 'Escanéelo desde la pantalla'
+    cierre: ['Este es un estudio conceptual.', 'Todo edificio guarda una historia.'],
+    cta: null   // sin llamada comercial. Para activarla en otro edificio, ver PLANTILLA.md
   },
 
   expediente: {

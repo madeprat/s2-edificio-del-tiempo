@@ -10,7 +10,7 @@ Crear un repositorio nuevo a partir de este (convención: `EPI_nombreedificio_ci
 - `presenta`, `autor`, `derechos`: línea «… presenta», autoría y titular del copyright.
 - `marca`: sigla, nombre y lema de la cabecera. Usar la marca del cliente solo con su autorización.
 - `titulo`, `edificio`, `lugar`, `periodo`, `subtitulo`: textos de portada.
-- `epilogo`: cierre de la visita. `escena` (año del hito que representa el presente), `voz` (frase narrada), `rigor`, `creditos` (lista `[rol, nombre, detalle]`), `cierre` (dos frases), `cta` (`{texto, url}`; url vacía = sin enlace ni QR) y `qrTexto`. En la versión de un cliente, se sustituyen aquí los créditos y el cierre. `null` lo desactiva. Tras cambiar `voz` o `cta.url`: `generar_voz_chatterbox.py --solo EPILOGO` y `generar_qr.py`.
+- `epilogo`: cierre de la visita. `escena` (año del hito que representa el presente), `voz` (frase narrada), `rigor`, `creditos` (lista `[rol, nombre, detalle]`), `cierre` (dos frases), `cta` (`{texto: 'Solicitar una demostración privada', url: 'https://…'}`; `null` = sin enlace ni QR) y `qrTexto` (p. ej. 'Escanéelo desde la pantalla'). Activar `cta` solo si hay permiso de la empresa que ocupa o posee el edificio. En la versión de un cliente, se sustituyen aquí los créditos y el cierre. `null` lo desactiva. Tras cambiar `voz` o `cta.url`: `generar_voz_chatterbox.py --solo EPILOGO` y `generar_qr.py`.
 - `musica`: ruta de una pista en bucle, `'piano'` (generado por la web) o `false` (solo la narración).
 - `qr`: dirección pública y texto del código QR de la portada (url vacía para ocultarlo). Tras cambiar la dirección: `pip install segno` y `python3 herramientas/generar_qr.py`.
 - `creditos`: lista de pares `[rol, persona]` que aparecen en la portada y el pie.
